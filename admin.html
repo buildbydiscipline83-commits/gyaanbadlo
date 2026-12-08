@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>GyaanBadlo – Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Hind:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FBF8F1; --ink:#1E1B3A; --muted:#5B5873; --indigo:#2B2A6F; --marigold:#F5B82E;
+  --card:#FFFFFF; --line:#E4DFD0; --btn:#2B2A6F; --btn-text:#FFFFFF; --err:#B3261E; --ok:#1B6B3A;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#15142B; --ink:#F3F0E6; --muted:#B4B1C8; --indigo:#B9B6FF; --marigold:#F5B82E;
+    --card:#1F1E3B; --line:#34325A; --btn:#F5B82E; --btn-text:#1E1B3A; --err:#FF8A80; --ok:#7BE0A0;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hind",system-ui,sans-serif;font-size:17px;line-height:1.6}
+h1,h2,h3{font-family:"Baloo 2","Hind",system-ui,sans-serif;line-height:1.15;margin:0}
+a{color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 48px}
+header{padding:20px 0;display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:"Baloo 2",sans-serif;font-weight:700;font-size:24px;text-decoration:none;color:var(--indigo)}
+.logo span{color:var(--marigold)}
+h1{font-size:30px;color:var(--indigo);margin-bottom:4px}
+.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:14px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.btn{display:inline-block;background:var(--btn);color:var(--btn-text);border:0;border-radius:999px;padding:8px 20px;font:500 16px "Hind",sans-serif;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.on{background:var(--btn);color:var(--btn-text);border-color:var(--btn)}
+.btn.danger{background:var(--err);color:#FFFFFF}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+.tag{display:inline-block;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:500;background:var(--marigold);color:#1E1B3A;margin:0 6px 4px 0}
+.tag.soft{background:var(--line);color:var(--ink)}
+.tag.red{background:var(--err);color:#FFFFFF}
+.card h3{font-size:20px}
+.card p{margin:4px 0;color:var(--muted);font-size:16px}
+.card p.main{color:var(--ink)}
+.small{font-size:14px !important}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.msg{font-weight:500}
+.msg.err{color:var(--err)}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="index.html">Gyaan<span>Badlo</span></a>
+    <a class="btn ghost" href="app.html">Back to app</a>
+  </header>
+
+  <div id="status" class="card"><p class="msg" id="statusMsg">Loading…</p></div>
+
+  <div id="panel" hidden>
+    <h1>Reports</h1>
+    <p class="sub" id="summary"></p>
+    <div class="filters" id="filters"></div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script>
+var SUPABASE_URL = "https://vtwaoostqduxtfudhqko.supabase.co";
+var SUPABASE_KEY = "sb_publishable_04PT28X67BJOERi8_Yipig_cbWBQgzN";
+var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+var $ = function (id) { return document.getElementById(id); };
+
+var reports = [], people = {}, suspended = {}, counts = {}, filter = "open";
+
+function say(text, isErr) {
+  $("status").hidden = false;
+  $("statusMsg").textContent = text;
+  $("statusMsg").className = "msg" + (isErr ? " err" : "");
+}
+function line(parent, text, cls) {
+  var p = document.createElement("p");
+  p.textContent = text;
+  if (cls) p.className = cls;
+  parent.appendChild(p);
+  return p;
+}
+function tag(parent, text, cls) {
+  var s = document.createElement("span");
+  s.className = "tag" + (cls ? " " + cls : "");
+  s.textContent = text;
+  parent.appendChild(s);
+}
+function who(id) {
+  var p = people[id];
+  return p ? (p.name || "No name") + (p.city ? ", " + p.city : "") : "Unknown user";
+}
+function btn(parent, text, cls, fn) {
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "btn " + (cls || "");
+  b.textContent = text;
+  b.addEventListener("click", async function () {
+    b.disabled = true;
+    await fn();
+    b.disabled = false;
+  });
+  parent.appendChild(b);
+}
+
+async function init() {
+  var s = await sb.auth.getSession();
+  if (!s.data.session) {
+    say("Please log in first on the app page, then come back here.", true);
+    return;
+  }
+  var a = await sb.from("admins").select("user_id").eq("user_id", s.data.session.user.id).maybeSingle();
+  if (a.error) { say("Could not check admin access. " + a.error.message, true); return; }
+  if (!a.data) { say("This page is only for GyaanBadlo admins.", true); return; }
+  $("status").hidden = true;
+  $("panel").hidden = false;
+  load();
+}
+
+async function load() {
+  var rr = await sb.from("reports").select("*").order("created_at", { ascending: false }).limit(500);
+  var pr = await sb.from("profiles").select("*").limit(1000);
+  var sp = await sb.from("suspended").select("user_id");
+  if (rr.error || pr.error || sp.error) {
+    $("panel").hidden = true;
+    say("Could not load data. " + (rr.error || pr.error || sp.error).message, true);
+    return;
+  }
+  reports = rr.data;
+  people = {};
+  pr.data.forEach(function (p) { people[p.id] = p; });
+  suspended = {};
+  sp.data.forEach(function (x) { suspended[x.user_id] = true; });
+  counts = {};
+  reports.forEach(function (r) { counts[r.reported_id] = (counts[r.reported_id] || 0) + 1; });
+  render();
+}
+
+function render() {
+  var open = reports.filter(function (r) { return r.status === "open"; }).length;
+  var handled = reports.length - open;
+  $("summary").textContent = reports.length + " reports in total. " + open + " still open.";
+  var f = $("filters");
+  f.textContent = "";
+  [["open", "Open (" + open + ")"], ["handled", "Handled (" + handled + ")"], ["all", "All (" + reports.length + ")"]].forEach(function (x) {
+    btn(f, x[1], filter === x[0] ? "on" : "ghost", async function () { filter = x[0]; render(); });
+  });
+
+  var list = $("list");
+  list.textContent = "";
+  var shown = reports.filter(function (r) { return filter === "all" || r.status === filter; });
+  if (!shown.length) {
+    var e = document.createElement("div");
+    e.className = "card";
+    line(e, filter === "open" ? "No open reports. All clear." : "Nothing to show here.");
+    list.appendChild(e);
+    return;
+  }
+  shown.forEach(function (r) {
+    var c = document.createElement("div");
+    c.className = "card";
+    tag(c, r.reason);
+    tag(c, r.status === "open" ? "Open" : "Handled", r.status === "open" ? "red" : "soft");
+    if (suspended[r.reported_id]) tag(c, "Suspended", "red");
+    line(c, new Date(r.created_at).toLocaleString(), "small");
+    var h = document.createElement("h3");
+    h.textContent = "Reported: " + who(r.reported_id);
+    c.appendChild(h);
+    var p = people[r.reported_id];
+    if (p) {
+      line(c, "Teaches: " + (p.can_teach || "-") + ". Wants to learn: " + (p.wants_to_learn || "-"));
+    }
+    line(c, counts[r.reported_id] + (counts[r.reported_id] === 1 ? " report" : " reports") + " against this person. ID: " + r.reported_id.slice(0, 8), "small");
+    if (r.details) line(c, "What happened: " + r.details, "main");
+    line(c, "Reported by: " + who(r.reporter_id), "small");
+
+    var row = document.createElement("div");
+    row.className = "actions";
+    if (suspended[r.reported_id]) {
+      btn(row, "Restore user", "ghost", async function () {
+        var x = await sb.from("suspended").delete().eq("user_id", r.reported_id);
+        if (x.error) { alert("Could not restore. " + x.error.message); return; }
+        load();
+      });
+    } else {
+      btn(row, "Suspend user", "danger", async function () {
+        if (!confirm("Suspend " + who(r.reported_id) + "? They will disappear from everyone's matches.")) return;
+        var x = await sb.from("suspended").insert({ user_id: r.reported_id });
+        if (x.error) { alert("Could not suspend. " + x.error.message); return; }
+        load();
+      });
+    }
+    var next = r.status === "open" ? "handled" : "open";
+    btn(row, r.status === "open" ? "Mark handled" : "Reopen", "ghost", async function () {
+      var x = await sb.from("reports").update({ status: next }).eq("id", r.id);
+      if (x.error) { alert("Could not update. " + x.error.message); return; }
+      load();
+    });
+    c.appendChild(row);
+    list.appendChild(c);
+  });
+}
+
+init();
+</script>
+</body>
+</html>
