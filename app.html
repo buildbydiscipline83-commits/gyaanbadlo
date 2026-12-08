@@ -56,6 +56,9 @@ a.btn{text-decoration:none;margin-top:10px;padding:8px 20px;font-size:16px}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
 .person button.btn{margin-top:10px;padding:8px 20px;font-size:16px}
 .reqform .btn{margin-top:0}
+.reqform select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font:400 17px "Hind",sans-serif;background:var(--paper);color:var(--ink)}
+.reportbox{margin-top:6px}
+.reportbox>button.btn{font-size:14px;padding:4px 14px}
 .note{color:var(--muted);font-size:15px;margin:12px 0 0}
 [hidden]{display:none !important}
 </style>
@@ -228,7 +231,8 @@ function line(parent, text, tag) {
   return p;
 }
 
-var lastMe = null, reqs = [], people = {};
+var lastMe = null, reqs = [], people = {}, reportedIds = {};
+var REASONS = ["Spam or fake profile", "Harassment or abusive behavior", "Asked for money or personal details", "Inappropriate content", "Something else"];
 
 function addButton(parent, text, cls, fn) {
   var b = document.createElement("button");
@@ -253,12 +257,15 @@ async function loadMatches(me) {
   lastMe = me;
   var pr = await sb.from("profiles").select("*").neq("id", currentUser.id).limit(300);
   if (pr.error) { $("matchSub").textContent = "Could not load matches. " + pr.error.message; return; }
+  var rp = await sb.from("reports").select("reported_id").eq("reporter_id", currentUser.id);
+  reportedIds = {};
+  if (!rp.error) rp.data.forEach(function (x) { reportedIds[x.reported_id] = true; });
   var rq = await sb.from("requests").select("*").order("created_at", { ascending: false });
   if (rq.error) { $("reqSub").textContent = "Could not load requests. " + rq.error.message; return; }
   reqs = rq.data;
   people = {};
   pr.data.forEach(function (p) { people[p.id] = p; });
-  renderMatches(me, pr.data);
+  renderMatches(me, pr.data.filter(function (p) { return !reportedIds[p.id]; }));
   renderRequests();
 }
 
@@ -299,6 +306,44 @@ function makeRequestForm(parent, p) {
   parent.appendChild(wrap);
 }
 
+function makeReportForm(parent, userId) {
+  var wrap = document.createElement("div");
+  wrap.className = "reportbox";
+  var form = document.createElement("div");
+  form.hidden = true;
+  form.className = "reqform";
+  addButton(wrap, "Report", "ghost", function () { form.hidden = !form.hidden; });
+  var sel = document.createElement("select");
+  sel.setAttribute("aria-label", "Reason for report");
+  REASONS.forEach(function (t) {
+    var o = document.createElement("option");
+    o.textContent = t;
+    sel.appendChild(o);
+  });
+  var det = document.createElement("input");
+  det.placeholder = "What happened? (optional)";
+  det.maxLength = 500;
+  det.setAttribute("aria-label", "Details");
+  form.appendChild(sel);
+  form.appendChild(det);
+  var out = document.createElement("p");
+  out.className = "msg";
+  var send = addButton(form, "Send report", "", async function () {
+    send.disabled = true;
+    say(out, "Sending…");
+    var r = await sb.from("reports").insert({
+      reporter_id: currentUser.id, reported_id: userId,
+      reason: sel.value, details: det.value.trim()
+    });
+    if (r.error) { send.disabled = false; say(out, "Could not send. " + r.error.message, "err"); return; }
+    say(out, "Thank you. We will review this report. You will no longer see this person.", "ok");
+    setTimeout(function () { loadMatches(lastMe); }, 1800);
+  });
+  form.appendChild(out);
+  wrap.appendChild(form);
+  parent.appendChild(wrap);
+}
+
 function renderMatches(me, all) {
   var list = $("matchList");
   list.textContent = "";
@@ -329,6 +374,7 @@ function renderMatches(me, all) {
     else if (q.status === "accepted") line(d, "Swap accepted. See Swap requests below.").className = "status";
     else if (q.from_id === currentUser.id) line(d, "Request sent. Waiting for their reply.").className = "status";
     else line(d, "They sent you a request. See Swap requests below.").className = "status";
+    makeReportForm(d, m.p.id);
     list.appendChild(d);
   });
 }
@@ -342,7 +388,10 @@ async function reply(q, status) {
 function renderRequests() {
   var box = $("reqList");
   box.textContent = "";
-  var mine = reqs.filter(function (q) { return q.status !== "declined" || q.from_id === currentUser.id; });
+  var mine = reqs.filter(function (q) {
+    var other = q.to_id === currentUser.id ? q.from_id : q.to_id;
+    return !reportedIds[other] && (q.status !== "declined" || q.from_id === currentUser.id);
+  });
   $("reqSub").textContent = mine.length ? "Reply to requests and open your video room here." : "No requests yet. Send one from your matches.";
   $("reqNote").hidden = !mine.some(function (q) { return q.status === "accepted"; });
   mine.forEach(function (q) {
@@ -373,6 +422,7 @@ function renderRequests() {
     } else {
       line(d, "Declined", "span").className = "tag soft";
     }
+    makeReportForm(d, otherId);
     box.appendChild(d);
   });
 }
