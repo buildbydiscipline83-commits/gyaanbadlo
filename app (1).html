@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GyaanBadlo – Log in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Hind:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FBF8F1; --ink:#1E1B3A; --muted:#5B5873; --indigo:#2B2A6F; --marigold:#F5B82E;
+  --card:#FFFFFF; --line:#E4DFD0; --btn:#2B2A6F; --btn-text:#FFFFFF; --err:#B3261E; --ok:#1B6B3A;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#15142B; --ink:#F3F0E6; --muted:#B4B1C8; --indigo:#B9B6FF; --marigold:#F5B82E;
+    --card:#1F1E3B; --line:#34325A; --btn:#F5B82E; --btn-text:#1E1B3A; --err:#FF8A80; --ok:#7BE0A0;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hind",system-ui,sans-serif;font-size:18px;line-height:1.6}
+h1,h2{font-family:"Baloo 2","Hind",system-ui,sans-serif;line-height:1.15;margin:0;color:var(--indigo)}
+a{color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:0 24px 48px}
+header{padding:20px 0;display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:"Baloo 2",sans-serif;font-weight:700;font-size:24px;text-decoration:none;color:var(--indigo)}
+.logo span{color:var(--marigold)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:32px}
+h1{font-size:32px;margin-bottom:6px}
+.sub{color:var(--muted);margin:0 0 22px}
+form{display:grid;gap:14px}
+label{font-weight:500;font-size:16px}
+input{width:100%;padding:12px 14px;margin-top:4px;border:1px solid var(--line);border-radius:10px;font:400 17px "Hind",sans-serif;background:var(--paper);color:var(--ink)}
+.btn{display:inline-block;background:var(--btn);color:var(--btn-text);border:0;border-radius:999px;padding:12px 26px;font:500 17px "Hind",sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);padding:8px 18px;font-size:15px}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn:focus-visible,input:focus-visible,.link:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+.link{background:none;border:0;padding:0;font:inherit;color:var(--indigo);text-decoration:underline;cursor:pointer}
+.switch{margin:18px 0 0;color:var(--muted);font-size:16px}
+.msg{margin:0;min-height:1.6em;font-weight:500;font-size:16px}
+.msg.err{color:var(--err)} .msg.ok{color:var(--ok)}
+.who{color:var(--muted);font-size:15px;margin:0 0 18px;word-break:break-all}
+.matches{margin-top:24px}
+.matches h2{font-size:26px;margin-bottom:4px}
+.person{border-top:1px solid var(--line);padding:16px 0}
+.person:first-of-type{margin-top:12px}
+.person h3{font-family:"Baloo 2",sans-serif;font-size:21px;margin:0;color:var(--ink)}
+.person p{margin:2px 0;color:var(--muted);font-size:16px}
+.tag{display:inline-block;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:500;background:var(--marigold);color:#1E1B3A;margin:4px 0}
+.tag.soft{background:var(--line);color:var(--ink)}
+a.btn{text-decoration:none;margin-top:10px;padding:8px 20px;font-size:16px}
+.note{color:var(--muted);font-size:15px;margin:12px 0 0}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="index.html">Gyaan<span>Badlo</span></a>
+    <button class="btn ghost" id="logout" hidden>Log out</button>
+  </header>
+
+  <div class="card" id="authView" hidden>
+    <h1 id="authTitle">Create your account</h1>
+    <p class="sub" id="authSub">It is free. Use your email and a password.</p>
+    <form id="authForm">
+      <div><label for="email">Email</label><input id="email" type="email" required autocomplete="email"></div>
+      <div><label for="password">Password (at least 6 characters)</label><input id="password" type="password" required minlength="6" autocomplete="current-password"></div>
+      <button class="btn" id="authBtn" type="submit">Sign up</button>
+      <p class="msg" id="authMsg" role="status"></p>
+    </form>
+    <p class="switch"><span id="switchText">Already have an account?</span> <button class="link" id="switchBtn" type="button">Log in</button></p>
+  </div>
+
+  <div class="card" id="profileView" hidden>
+    <h1>Your profile</h1>
+    <p class="who" id="who"></p>
+    <form id="profileForm">
+      <div><label for="name">Your name</label><input id="name" required autocomplete="name"></div>
+      <div><label for="city">City</label><input id="city" autocomplete="address-level2" placeholder="For example: Jaipur"></div>
+      <div><label for="teach">What can you teach?</label><input id="teach" required placeholder="For example: Hindi, cricket basics"></div>
+      <div><label for="learn">What do you want to learn?</label><input id="learn" required placeholder="For example: Excel, spoken English"></div>
+      <button class="btn" id="saveBtn" type="submit">Save profile</button>
+      <p class="msg" id="profMsg" role="status"></p>
+    </form>
+  </div>
+
+  <div class="card matches" id="matchView" hidden>
+    <h2>Your matches</h2>
+    <p class="sub" id="matchSub">Save your profile to see people who fit your skills.</p>
+    <div id="matchList"></div>
+    <p class="note" id="matchNote" hidden>Video rooms open on Jitsi, which is free. The first person to enter may be asked to log in with Google or GitHub.</p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script>
+var SUPABASE_URL = "https://vtwaoostqduxtfudhqko.supabase.co";
+var SUPABASE_KEY = "sb_publishable_04PT28X67BJOERi8_Yipig_cbWBQgzN";
+var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+var $ = function (id) { return document.getElementById(id); };
+var mode = "signup";
+var currentUser = null;
+
+function say(el, text, kind) { el.textContent = text; el.className = "msg" + (kind ? " " + kind : ""); }
+
+function setMode(m) {
+  mode = m;
+  var s = m === "signup";
+  $("authTitle").textContent = s ? "Create your account" : "Welcome back";
+  $("authSub").textContent = s ? "It is free. Use your email and a password." : "Log in to see your profile.";
+  $("authBtn").textContent = s ? "Sign up" : "Log in";
+  $("switchText").textContent = s ? "Already have an account?" : "New here?";
+  $("switchBtn").textContent = s ? "Log in" : "Sign up";
+  $("password").autocomplete = s ? "new-password" : "current-password";
+  say($("authMsg"), "");
+}
+
+function show(user) {
+  currentUser = user;
+  $("authView").hidden = !!user;
+  $("profileView").hidden = !user;
+  $("logout").hidden = !user;
+  $("matchView").hidden = !user;
+  if (user) { $("who").textContent = "Logged in as " + user.email; loadProfile(); }
+}
+
+async function loadProfile() {
+  var r = await sb.from("profiles").select("*").eq("id", currentUser.id).maybeSingle();
+  if (r.error) { say($("profMsg"), "Could not load your profile. " + r.error.message, "err"); return; }
+  if (r.data) {
+    $("name").value = r.data.name || "";
+    $("city").value = r.data.city || "";
+    $("teach").value = r.data.can_teach || "";
+    $("learn").value = r.data.wants_to_learn || "";
+    loadMatches(r.data);
+  }
+}
+
+function items(s) {
+  return (s || "").toLowerCase().split(/[,;\n]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+}
+function overlap(a, b) {
+  return a.some(function (x) {
+    return b.some(function (y) {
+      return x === y || (x.length >= 3 && y.length >= 3 && (x.indexOf(y) > -1 || y.indexOf(x) > -1));
+    });
+  });
+}
+function line(parent, text, tag) {
+  var p = document.createElement(tag || "p");
+  p.textContent = text;
+  parent.appendChild(p);
+  return p;
+}
+
+async function loadMatches(me) {
+  var list = $("matchList");
+  list.textContent = "";
+  var myTeach = items(me.can_teach), myLearn = items(me.wants_to_learn);
+  var r = await sb.from("profiles").select("*").neq("id", currentUser.id).limit(300);
+  if (r.error) { $("matchSub").textContent = "Could not load matches. " + r.error.message; return; }
+  var found = [];
+  r.data.forEach(function (p) {
+    var iTeachThem = overlap(myTeach, items(p.wants_to_learn));
+    var theyTeachMe = overlap(items(p.can_teach), myLearn);
+    if (iTeachThem || theyTeachMe) found.push({ p: p, both: iTeachThem && theyTeachMe, iTeachThem: iTeachThem });
+  });
+  found.sort(function (a, b) { return (b.both ? 1 : 0) - (a.both ? 1 : 0); });
+  $("matchNote").hidden = found.length === 0;
+  if (!found.length) {
+    $("matchSub").textContent = "No matches yet. Invite a friend to join, or try other skill words.";
+    return;
+  }
+  $("matchSub").textContent = found.length + (found.length === 1 ? " person fits" : " people fit") + " your skills.";
+  found.forEach(function (m) {
+    var d = document.createElement("div");
+    d.className = "person";
+    line(d, m.p.name || "Member", "h3");
+    if (m.p.city) line(d, m.p.city);
+    var tag = line(d, m.both ? "Perfect swap" : (m.iTeachThem ? "You can teach them" : "They can teach you"), "span");
+    tag.className = m.both ? "tag" : "tag soft";
+    line(d, "Teaches: " + (m.p.can_teach || "-"));
+    line(d, "Wants to learn: " + (m.p.wants_to_learn || "-"));
+    var room = [currentUser.id.slice(0, 8), m.p.id.slice(0, 8)].sort().join("-");
+    var a = document.createElement("a");
+    a.className = "btn";
+    a.href = "https://meet.jit.si/GyaanBadlo-" + room;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = "Open video room";
+    d.appendChild(a);
+    list.appendChild(d);
+  });
+}
+
+$("switchBtn").addEventListener("click", function () { setMode(mode === "signup" ? "login" : "signup"); });
+
+$("authForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  var email = $("email").value.trim(), password = $("password").value;
+  $("authBtn").disabled = true;
+  say($("authMsg"), "Please wait…");
+  var r = mode === "signup"
+    ? await sb.auth.signUp({ email: email, password: password })
+    : await sb.auth.signInWithPassword({ email: email, password: password });
+  $("authBtn").disabled = false;
+  if (r.error) { say($("authMsg"), r.error.message, "err"); return; }
+  if (!r.data.session) { say($("authMsg"), "Check your email and click the link to confirm your account.", "ok"); return; }
+  say($("authMsg"), "");
+});
+
+$("profileForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  $("saveBtn").disabled = true;
+  say($("profMsg"), "Saving…");
+  var r = await sb.from("profiles").upsert({
+    id: currentUser.id,
+    name: $("name").value.trim(),
+    city: $("city").value.trim(),
+    can_teach: $("teach").value.trim(),
+    wants_to_learn: $("learn").value.trim()
+  });
+  $("saveBtn").disabled = false;
+  if (r.error) say($("profMsg"), "Could not save. " + r.error.message, "err");
+  else {
+    say($("profMsg"), "Saved! Your profile is ready.", "ok");
+    loadMatches({ can_teach: $("teach").value, wants_to_learn: $("learn").value });
+  }
+});
+
+$("logout").addEventListener("click", async function () { await sb.auth.signOut(); });
+
+sb.auth.onAuthStateChange(function (event, session) {
+  var user = session ? session.user : null;
+  if ((user && !currentUser) || (!user && currentUser)) show(user);
+});
+
+sb.auth.getSession().then(function (r) {
+  show(r.data.session ? r.data.session.user : null);
+});
+setMode("signup");
+</script>
+</body>
+</html>
