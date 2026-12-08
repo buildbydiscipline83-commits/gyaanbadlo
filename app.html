@@ -41,6 +41,16 @@ input{width:100%;padding:12px 14px;margin-top:4px;border:1px solid var(--line);b
 .msg{margin:0;min-height:1.6em;font-weight:500;font-size:16px}
 .msg.err{color:var(--err)} .msg.ok{color:var(--ok)}
 .who{color:var(--muted);font-size:15px;margin:0 0 18px;word-break:break-all}
+.matches{margin-top:24px}
+.matches h2{font-size:26px;margin-bottom:4px}
+.person{border-top:1px solid var(--line);padding:16px 0}
+.person:first-of-type{margin-top:12px}
+.person h3{font-family:"Baloo 2",sans-serif;font-size:21px;margin:0;color:var(--ink)}
+.person p{margin:2px 0;color:var(--muted);font-size:16px}
+.tag{display:inline-block;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:500;background:var(--marigold);color:#1E1B3A;margin:4px 0}
+.tag.soft{background:var(--line);color:var(--ink)}
+a.btn{text-decoration:none;margin-top:10px;padding:8px 20px;font-size:16px}
+.note{color:var(--muted);font-size:15px;margin:12px 0 0}
 [hidden]{display:none !important}
 </style>
 </head>
@@ -75,6 +85,13 @@ input{width:100%;padding:12px 14px;margin-top:4px;border:1px solid var(--line);b
       <p class="msg" id="profMsg" role="status"></p>
     </form>
   </div>
+
+  <div class="card matches" id="matchView" hidden>
+    <h2>Your matches</h2>
+    <p class="sub" id="matchSub">Save your profile to see people who fit your skills.</p>
+    <div id="matchList"></div>
+    <p class="note" id="matchNote" hidden>Video rooms open on Jitsi, which is free. The first person to enter may be asked to log in with Google or GitHub.</p>
+  </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
@@ -106,6 +123,7 @@ function show(user) {
   $("authView").hidden = !!user;
   $("profileView").hidden = !user;
   $("logout").hidden = !user;
+  $("matchView").hidden = !user;
   if (user) { $("who").textContent = "Logged in as " + user.email; loadProfile(); }
 }
 
@@ -117,7 +135,65 @@ async function loadProfile() {
     $("city").value = r.data.city || "";
     $("teach").value = r.data.can_teach || "";
     $("learn").value = r.data.wants_to_learn || "";
+    loadMatches(r.data);
   }
+}
+
+function items(s) {
+  return (s || "").toLowerCase().split(/[,;\n]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+}
+function overlap(a, b) {
+  return a.some(function (x) {
+    return b.some(function (y) {
+      return x === y || (x.length >= 3 && y.length >= 3 && (x.indexOf(y) > -1 || y.indexOf(x) > -1));
+    });
+  });
+}
+function line(parent, text, tag) {
+  var p = document.createElement(tag || "p");
+  p.textContent = text;
+  parent.appendChild(p);
+  return p;
+}
+
+async function loadMatches(me) {
+  var list = $("matchList");
+  list.textContent = "";
+  var myTeach = items(me.can_teach), myLearn = items(me.wants_to_learn);
+  var r = await sb.from("profiles").select("*").neq("id", currentUser.id).limit(300);
+  if (r.error) { $("matchSub").textContent = "Could not load matches. " + r.error.message; return; }
+  var found = [];
+  r.data.forEach(function (p) {
+    var iTeachThem = overlap(myTeach, items(p.wants_to_learn));
+    var theyTeachMe = overlap(items(p.can_teach), myLearn);
+    if (iTeachThem || theyTeachMe) found.push({ p: p, both: iTeachThem && theyTeachMe, iTeachThem: iTeachThem });
+  });
+  found.sort(function (a, b) { return (b.both ? 1 : 0) - (a.both ? 1 : 0); });
+  $("matchNote").hidden = found.length === 0;
+  if (!found.length) {
+    $("matchSub").textContent = "No matches yet. Invite a friend to join, or try other skill words.";
+    return;
+  }
+  $("matchSub").textContent = found.length + (found.length === 1 ? " person fits" : " people fit") + " your skills.";
+  found.forEach(function (m) {
+    var d = document.createElement("div");
+    d.className = "person";
+    line(d, m.p.name || "Member", "h3");
+    if (m.p.city) line(d, m.p.city);
+    var tag = line(d, m.both ? "Perfect swap" : (m.iTeachThem ? "You can teach them" : "They can teach you"), "span");
+    tag.className = m.both ? "tag" : "tag soft";
+    line(d, "Teaches: " + (m.p.can_teach || "-"));
+    line(d, "Wants to learn: " + (m.p.wants_to_learn || "-"));
+    var room = [currentUser.id.slice(0, 8), m.p.id.slice(0, 8)].sort().join("-");
+    var a = document.createElement("a");
+    a.className = "btn";
+    a.href = "https://meet.jit.si/GyaanBadlo-" + room;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = "Open video room";
+    d.appendChild(a);
+    list.appendChild(d);
+  });
 }
 
 $("switchBtn").addEventListener("click", function () { setMode(mode === "signup" ? "login" : "signup"); });
@@ -149,7 +225,10 @@ $("profileForm").addEventListener("submit", async function (e) {
   });
   $("saveBtn").disabled = false;
   if (r.error) say($("profMsg"), "Could not save. " + r.error.message, "err");
-  else say($("profMsg"), "Saved! Your profile is ready.", "ok");
+  else {
+    say($("profMsg"), "Saved! Your profile is ready.", "ok");
+    loadMatches({ can_teach: $("teach").value, wants_to_learn: $("learn").value });
+  }
 });
 
 $("logout").addEventListener("click", async function () { await sb.auth.signOut(); });
