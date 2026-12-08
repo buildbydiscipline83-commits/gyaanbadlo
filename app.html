@@ -139,14 +139,73 @@ async function loadProfile() {
   }
 }
 
-function items(s) {
-  return (s || "").toLowerCase().split(/[,;\n]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+var ALIAS_GROUPS = [
+  "dance nritya naach nach naachna dancing dancer dancers नृत्य नाच डांस",
+  "sing singing singer singers gaana gana gayan gaayan vocal vocals गाना गायन",
+  "english angrezi अंग्रेजी अंग्रेज़ी",
+  "hindi हिंदी हिन्दी",
+  "excel spreadsheet spreadsheets sheet sheets",
+  "code coding programming programmer software",
+  "cook cooking cooks khana खाना recipe recipes chef",
+  "guitar gitar guitaar गिटार",
+  "music sangeet संगीत",
+  "yoga yog yogasana योग",
+  "maths math mathematics ganit गणित",
+  "draw drawing sketch sketching chitrakala",
+  "photo photos photography",
+  "resume cv",
+  "design designing"
+];
+var GENERIC_WORDS = "and of in for the to a an with basic basics beginner beginners advanced intermediate classical class classes lesson lessons learn learning teach teaching spoken skill skills tips fundamentals ms microsoft google online course training coaching tuition ka ki ke aur sikhna sikhana sikhao seekhna सीखना सिखाना बनाना";
+var ALIAS = {}, GENERIC = {};
+ALIAS_GROUPS.forEach(function (g) {
+  var w = g.split(" ");
+  w.forEach(function (x) { ALIAS[x] = w[0]; });
+});
+GENERIC_WORDS.split(" ").forEach(function (w) { GENERIC[w] = 1; });
+
+function stem(w) {
+  if (w.length > 5 && w.slice(-3) === "ing") return w.slice(0, -3);
+  if (w.length > 4 && w.slice(-2) === "er") return w.slice(0, -2);
+  if (w.length > 3 && w.slice(-1) === "s" && w.slice(-2) !== "ss") return w.slice(0, -1);
+  return w;
 }
-function overlap(a, b) {
-  return a.some(function (x) {
-    return b.some(function (y) {
-      return x === y || (x.length >= 3 && y.length >= 3 && (x.indexOf(y) > -1 || y.indexOf(x) > -1));
-    });
+function toks(phrase) {
+  var out = [];
+  phrase.toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).forEach(function (w) {
+    if (!w || GENERIC[w]) return;
+    var c = ALIAS[w] || ALIAS[stem(w)] || stem(w);
+    if (out.indexOf(c) < 0) out.push(c);
+  });
+  return out;
+}
+function lev(a, b) {
+  var prev = [], i, j;
+  for (j = 0; j <= b.length; j++) prev[j] = j;
+  for (i = 1; i <= a.length; i++) {
+    var cur = [i];
+    for (j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function tokEq(a, b) {
+  if (a === b) return true;
+  var n = Math.min(a.length, b.length);
+  if (n < 5) return false;
+  return lev(a, b) <= (n >= 9 ? 2 : 1);
+}
+function subset(a, b) {
+  return a.every(function (x) { return b.some(function (y) { return tokEq(x, y); }); });
+}
+function items(s) {
+  return (s || "").split(/\s+and\s+|[,;\n\/&]+/i).map(toks).filter(function (t) { return t.length; });
+}
+function overlap(A, B) {
+  return A.some(function (a) {
+    return B.some(function (b) { return subset(a, b) || subset(b, a); });
   });
 }
 function line(parent, text, tag) {
