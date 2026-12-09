@@ -113,7 +113,7 @@ a.btn{text-decoration:none;margin-top:10px;padding:8px 20px;font-size:16px}
     <p class="sub" id="authSub">It is free. Use your email and a password.</p>
     <form id="authForm">
       <div><label for="email">Email</label><input id="email" type="email" required autocomplete="email"></div>
-      <div><label for="password">Password (at least 6 characters)</label><input id="password" type="password" required minlength="6" autocomplete="current-password"></div>
+      <div><label for="password">Password (at least 8 characters)</label><input id="password" type="password" required minlength="8" autocomplete="current-password"></div>
       <button class="btn" id="authBtn" type="submit">Sign up</button>
       <p class="msg" id="authMsg" role="status"></p>
     </form>
@@ -144,6 +144,11 @@ a.btn{text-decoration:none;margin-top:10px;padding:8px 20px;font-size:16px}
   <div class="card" id="profileView" hidden>
     <h1>Your profile</h1>
     <p class="who" id="who"></p>
+    <div class="phead" id="profileSummary" hidden>
+      <span class="avatar" id="sumAvatar" aria-hidden="true"></span>
+      <div><h3 id="sumName"></h3><p class="sub" style="margin:0">Your profile is complete.</p></div>
+      <button type="button" class="btn ghost" id="editProfile" style="margin-left:auto">Edit profile</button>
+    </div>
     <form id="profileForm">
       <div class="photo">
         <span class="avatar big" id="avatarBox" aria-hidden="true"></span>
@@ -179,7 +184,6 @@ a.btn{text-decoration:none;margin-top:10px;padding:8px 20px;font-size:16px}
     <p class="note" id="reqNote" hidden>Video rooms open on Jitsi, which is free. The first person to enter may be asked to log in with Google or GitHub.</p>
   </div>
 
-  <p class="foot">Questions? Email <a href="mailto:buildbydiscipline83@gmail.com">buildbydiscipline83@gmail.com</a> or find us on <a href="https://www.instagram.com/ur.anuj16/" target="_blank" rel="noopener">Instagram @ur.anuj16</a>.</p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
@@ -222,9 +226,19 @@ async function show(user) {
   var t = await sb.from("terms_accepted").select("user_id").eq("user_id", user.id).maybeSingle();
   if (!t.error && !t.data) { $("termsView").hidden = false; return; }
   $("profileView").hidden = false;
-  $("matchView").hidden = false;
-  $("reqView").hidden = false;
-  loadProfile();
+  setComplete(false);
+  await loadProfile();
+}
+
+function isComplete(p) {
+  return !!(p && (p.name || "").trim() && (p.can_teach || "").trim() && (p.wants_to_learn || "").trim());
+}
+function setComplete(done, p) {
+  $("profileForm").hidden = done;
+  $("profileSummary").hidden = !done;
+  $("matchView").hidden = !done;
+  $("reqView").hidden = !done;
+  if (done && p) { $("sumName").textContent = p.name || ""; setAvatar($("sumAvatar"), p.avatar_url || avatarUrl, p.name); }
 }
 
 async function loadProfile() {
@@ -238,7 +252,7 @@ async function loadProfile() {
     $("bio").value = r.data.bio || "";
     avatarUrl = r.data.avatar_url || "";
     setAvatar($("avatarBox"), avatarUrl, r.data.name);
-    loadMatches(r.data);
+    if (isComplete(r.data)) { setComplete(true, r.data); loadMatches(r.data); }
   }
 }
 
@@ -495,6 +509,10 @@ function makeChat(parent, q) {
     }
   });
   input.addEventListener("keydown", function (e) { if (e.key === "Enter") sendMsg(); });
+  var tip = document.createElement("p");
+  tip.className = "note";
+  tip.textContent = "Never send money, OTP, bank or UPI details. Links and phone numbers are blocked here for your safety.";
+  box.appendChild(tip);
   box.appendChild(log);
   box.appendChild(input);
   send = addButton(box, "Send", "", sendMsg);
@@ -721,7 +739,7 @@ $("profileForm").addEventListener("submit", async function (e) {
   if (r.error) say($("profMsg"), "Could not save. " + r.error.message, "err");
   else {
     say($("profMsg"), "Saved! Your profile is ready.", "ok");
-    setTimeout(function () { show(currentUser); }, 600);
+    setTimeout(async function () { await show(currentUser); if (!$("matchView").hidden) $("matchView").scrollIntoView({ behavior: "smooth" }); }, 600);
     loadMatches({ can_teach: $("teach").value, wants_to_learn: $("learn").value });
   }
 });
@@ -761,6 +779,12 @@ $("photoFile").addEventListener("change", async function () {
     say(m, "Could not upload. " + (e.message || ""), "err");
   }
   inp.value = "";
+});
+
+$("editProfile").addEventListener("click", function () {
+  $("profileForm").hidden = false;
+  $("profileSummary").hidden = true;
+  $("name").focus();
 });
 
 $("logout").addEventListener("click", async function () { await sb.auth.signOut(); });
@@ -833,6 +857,7 @@ setMode("signup");
   });
 })();
 </script>
+<script src="footer.js"></script>
 <script src="lang.js"></script>
 </body>
 </html>

@@ -101,11 +101,6 @@ details p{margin:10px 0 0;color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 14px;font-size:16px}
 .nosk{color:var(--muted);margin-top:20px}
-footer{padding:36px 0 110px;border-top:1px solid var(--line);color:var(--muted);font-size:15px;display:grid;gap:22px}
-.contact h3{font-size:22px;color:var(--ink);margin-bottom:6px}
-.contact p{margin:2px 0;font-size:17px}
-.contact a{color:var(--indigo);text-underline-offset:3px}
-.fine{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 .fb-circle{position:fixed;right:18px;bottom:22px;width:72px;height:72px;border-radius:50%;border:0;background:var(--btn);color:var(--btn-text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:500 12px "Hind",sans-serif;line-height:1.1;cursor:pointer;z-index:50;box-shadow:0 4px 14px rgba(30,27,58,.28)}
 .fb-circle:focus-visible,.fb-panel button:focus-visible,.fb-panel textarea:focus-visible,.fb-panel input:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
 .fb-panel{--fb-err:#B3261E;--fb-ok:#1B6B3A;position:fixed;right:18px;bottom:108px;width:min(340px,calc(100vw - 36px));max-height:calc(100vh - 130px);overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px;z-index:51;font-family:"Hind",system-ui,sans-serif;font-size:16px;line-height:1.5}
@@ -211,17 +206,6 @@ footer{padding:36px 0 110px;border-top:1px solid var(--line);color:var(--muted);
     </div>
   </main>
 
-  <footer>
-    <div class="contact">
-      <h3>Questions? Write to us</h3>
-      <p>Email: <a href="mailto:buildbydiscipline83@gmail.com">buildbydiscipline83@gmail.com</a></p>
-      <p>Instagram: <a href="https://www.instagram.com/ur.anuj16/" target="_blank" rel="noopener">@ur.anuj16</a></p>
-    </div>
-    <div class="fine">
-      <span>© GyaanBadlo. Made in India, for everyone who wants to learn.</span>
-      <a href="app.html">Log in</a>
-    </div>
-  </footer>
 </div>
 
 <script>
@@ -361,6 +345,7 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   });
 })();
 </script>
+<script src="footer.js"></script>
 <script src="lang.js"></script>
 </body>
 </html>
