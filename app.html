@@ -75,6 +75,13 @@ a.btn{text-decoration:none;margin-top:10px;padding:8px 20px;font-size:16px}
 .filterbar input,.filterbar select{width:100%;padding:10px 14px;margin:0;border:1px solid var(--line);border-radius:10px;font:400 16px "Hind",sans-serif;background:var(--paper);color:var(--ink)}
 .chk{display:flex;align-items:center;font-size:16px}
 .chk input{width:auto !important;margin:0 8px 0 0 !important}
+.chat{margin-top:10px}
+.chatlog{max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--paper);margin-bottom:8px}
+.chatlog p{margin:0}
+.bub{align-self:flex-start;max-width:85%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 12px;font-size:16px;word-break:break-word}
+.bub.me{align-self:flex-end;background:var(--marigold);color:#1E1B3A;border-color:var(--marigold)}
+.chat input{margin:0 0 8px}
+.person p.rating{font-weight:500;color:var(--ink)}
 .foot{margin-top:28px;padding-bottom:70px;color:var(--muted);font-size:15px}
 .foot a{color:var(--indigo)}
 .fb-circle{position:fixed;right:18px;bottom:22px;width:72px;height:72px;border-radius:50%;border:0;background:var(--btn);color:var(--btn-text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:500 12px "Hind",sans-serif;line-height:1.1;cursor:pointer;z-index:50;box-shadow:0 4px 14px rgba(30,27,58,.28)}
@@ -311,7 +318,7 @@ function line(parent, text, tag) {
   return p;
 }
 
-var lastMe = null, reqs = [], people = {}, reportedIds = {}, lastAll = null, avatarUrl = "";
+var lastMe = null, reqs = [], people = {}, reportedIds = {}, lastAll = null, avatarUrl = "", reviewsBy = {}, myReviews = {}, chatTimer = null;
 var REASONS = ["Spam or fake profile", "Harassment or abusive behavior", "Asked for money or personal details", "Inappropriate content", "Something else"];
 
 function addButton(parent, text, cls, fn) {
@@ -343,6 +350,13 @@ async function loadMatches(me) {
   var rq = await sb.from("requests").select("*").order("created_at", { ascending: false });
   if (rq.error) { $("reqSub").textContent = "Could not load requests. " + rq.error.message; return; }
   reqs = rq.data;
+  var rv = await sb.from("reviews").select("*").order("created_at", { ascending: false }).limit(2000);
+  reviewsBy = {};
+  myReviews = {};
+  if (!rv.error) rv.data.forEach(function (x) {
+    (reviewsBy[x.reviewee_id] = reviewsBy[x.reviewee_id] || []).push(x);
+    if (x.reviewer_id === currentUser.id) myReviews[x.request_id] = x;
+  });
   people = {};
   pr.data.forEach(function (p) { people[p.id] = p; });
   lastAll = pr.data.filter(function (p) { return !reportedIds[p.id]; });
@@ -428,6 +442,109 @@ function fillCities(found) {
   sel.value = cur;
 }
 
+function makeChat(parent, q) {
+  var wrap = document.createElement("div");
+  var box = document.createElement("div");
+  box.hidden = true;
+  box.className = "chat";
+  var log = document.createElement("div");
+  log.className = "chatlog";
+  log.setAttribute("aria-live", "polite");
+  var input = document.createElement("input");
+  input.maxLength = 500;
+  input.placeholder = "Type a message";
+  input.setAttribute("aria-label", "Message");
+  var out = document.createElement("p");
+  out.className = "msg";
+  var send, toggle;
+  async function refresh() {
+    var r = await sb.from("messages").select("*").eq("request_id", q.id).order("created_at", { ascending: true }).limit(200);
+    if (r.error) { say(out, "Could not load messages. " + r.error.message, "err"); return; }
+    var atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 20;
+    log.textContent = "";
+    if (!r.data.length) line(log, "No messages yet. Say hello and agree a time.");
+    r.data.forEach(function (m) {
+      var b = document.createElement("div");
+      b.className = "bub" + (m.sender_id === currentUser.id ? " me" : "");
+      b.textContent = m.body;
+      log.appendChild(b);
+    });
+    if (atEnd) log.scrollTop = log.scrollHeight;
+  }
+  async function sendMsg() {
+    var t = input.value.trim();
+    if (!t) return;
+    send.disabled = true;
+    var r = await sb.from("messages").insert({ request_id: q.id, sender_id: currentUser.id, body: t });
+    send.disabled = false;
+    if (r.error) { say(out, "Could not send. " + r.error.message, "err"); return; }
+    input.value = "";
+    say(out, "");
+    await refresh();
+    log.scrollTop = log.scrollHeight;
+    var sp = await sb.from("suspended").select("user_id").eq("user_id", currentUser.id).maybeSingle();
+    if (sp.data) show(currentUser);
+  }
+  toggle = addButton(wrap, "Open chat", "", function () {
+    box.hidden = !box.hidden;
+    toggle.textContent = box.hidden ? "Open chat" : "Hide chat";
+    clearInterval(chatTimer);
+    if (!box.hidden) {
+      refresh().then(function () { log.scrollTop = log.scrollHeight; });
+      chatTimer = setInterval(refresh, 8000);
+    }
+  });
+  input.addEventListener("keydown", function (e) { if (e.key === "Enter") sendMsg(); });
+  box.appendChild(log);
+  box.appendChild(input);
+  send = addButton(box, "Send", "", sendMsg);
+  box.appendChild(out);
+  wrap.appendChild(box);
+  parent.appendChild(wrap);
+}
+
+function makeReview(parent, q, otherId) {
+  var mine = myReviews[q.id];
+  if (mine) {
+    line(parent, "You rated this swap: " + "★".repeat(mine.stars) + (mine.comment ? " “" + mine.comment + "”" : "")).className = "status";
+    return;
+  }
+  var wrap = document.createElement("div");
+  var form = document.createElement("div");
+  form.hidden = true;
+  form.className = "reqform";
+  addButton(wrap, "Rate this swap", "ghost", function () { form.hidden = !form.hidden; });
+  var sel = document.createElement("select");
+  sel.setAttribute("aria-label", "Stars");
+  var names = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];
+  [5, 4, 3, 2, 1].forEach(function (n) {
+    var o = document.createElement("option");
+    o.value = n;
+    o.textContent = "★".repeat(n) + " " + names[n];
+    sel.appendChild(o);
+  });
+  var c = document.createElement("input");
+  c.maxLength = 300;
+  c.placeholder = "A short comment (optional)";
+  c.setAttribute("aria-label", "Comment");
+  form.appendChild(sel);
+  form.appendChild(c);
+  var out = document.createElement("p");
+  out.className = "msg";
+  var send = addButton(form, "Submit rating", "", async function () {
+    send.disabled = true;
+    var r = await sb.from("reviews").insert({
+      request_id: q.id, reviewer_id: currentUser.id, reviewee_id: otherId,
+      stars: Number(sel.value), comment: c.value.trim() || null
+    });
+    if (r.error) { send.disabled = false; say(out, "Could not save. " + r.error.message, "err"); return; }
+    loadMatches(lastMe);
+  });
+  form.appendChild(out);
+  wrap.appendChild(form);
+  parent.appendChild(wrap);
+}
+
 function makeReportForm(parent, userId) {
   var wrap = document.createElement("div");
   wrap.className = "reportbox";
@@ -499,6 +616,14 @@ function renderMatches(me, all) {
     d.className = "person";
     personHead(d, m.p);
     if (m.p.bio) line(d, m.p.bio);
+    var rs = reviewsBy[m.p.id];
+    if (rs && rs.length) {
+      var avg = rs.reduce(function (t, x) { return t + x.stars; }, 0) / rs.length;
+      line(d, "★ " + avg.toFixed(1) + " (" + rs.length + (rs.length === 1 ? " review)" : " reviews)")).className = "rating";
+      rs.filter(function (x) { return x.comment; }).slice(0, 2).forEach(function (x) {
+        line(d, "“" + x.comment + "”").className = "status";
+      });
+    }
     var tag = line(d, m.both ? "Perfect swap" : (m.iTeachThem ? "You can teach them" : "They can teach you"), "span");
     tag.className = m.both ? "tag" : "tag soft";
     line(d, "Teaches: " + (m.p.can_teach || "-"));
@@ -520,6 +645,7 @@ async function reply(q, status) {
 }
 
 function renderRequests() {
+  clearInterval(chatTimer);
   var box = $("reqList");
   box.textContent = "";
   var mine = reqs.filter(function (q) {
@@ -553,6 +679,8 @@ function renderRequests() {
       a.rel = "noopener";
       a.textContent = "Open video room";
       d.appendChild(a);
+      makeChat(d, q);
+      makeReview(d, q, otherId);
     } else {
       line(d, "Declined", "span").className = "tag soft";
     }
