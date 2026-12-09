@@ -1,0 +1,245 @@
+(function () {
+  var HI = {
+    // Home page
+    "How it works": "यह कैसे काम करता है",
+    "Who it’s for": "यह किनके लिए है",
+    "Questions": "सवाल",
+    "Log in": "लॉग इन",
+    "Teach one skill. Learn another.": "एक हुनर सिखाओ, दूसरा सीखो।",
+    "GyaanBadlo matches you with someone who knows what you want to learn, and wants to learn what you know. You swap 30-minute video sessions. No fees, no money needed.": "ज्ञानबदलो आपको ऐसे इंसान से मिलाता है जो वह जानता है जो आप सीखना चाहते हैं, और वह सीखना चाहता है जो आप जानते हैं। आप 30 मिनट के वीडियो सेशन आपस में बदलते हैं। कोई फीस नहीं, पैसे की ज़रूरत नहीं।",
+    "Sign up free": "मुफ़्त में जुड़ें",
+    "See how it works": "देखें यह कैसे काम करता है",
+    "Free to join. Takes about two minutes.": "जुड़ना मुफ़्त है। लगभग दो मिनट लगते हैं।",
+    "I can teach you Hindi. Can you teach me Excel?": "मैं आपको हिंदी सिखा सकता हूँ। क्या आप मुझे Excel सिखाएँगी?",
+    "Yes! And I want to learn Hindi. Let’s swap.": "हाँ! और मुझे हिंदी सीखनी है। चलो बदलते हैं।",
+    "I teach yoga. I want to learn basic coding.": "मैं योग सिखाती हूँ। मुझे बेसिक कोडिंग सीखनी है।",
+    "I code every day, and yoga sounds great!": "मैं रोज़ कोडिंग करता हूँ, और योग तो बढ़िया रहेगा!",
+    "I can fix your resume. Can you teach me guitar?": "मैं आपका रिज़्यूमे ठीक कर सकती हूँ। क्या आप मुझे गिटार सिखाएँगे?",
+    "Deal. I could use a better resume too.": "पक्का। मुझे भी बेहतर रिज़्यूमे चाहिए।",
+    "Three steps from signing up to your first lesson.": "जुड़ने से पहले पाठ तक सिर्फ़ तीन कदम।",
+    "Add your skills": "अपने हुनर जोड़ें",
+    "Write what you can teach and what you want to learn. Hindi words are fine too.": "लिखें कि आप क्या सिखा सकते हैं और क्या सीखना चाहते हैं। हिंदी शब्द भी चलेंगे।",
+    "Get matched": "मेल पाएँ",
+    "We show people whose skills fit yours. A perfect swap means you can each teach the other.": "हम ऐसे लोग दिखाते हैं जिनके हुनर आपसे मेल खाते हैं। परफ़ेक्ट स्वैप का मतलब है कि आप दोनों एक-दूसरे को सिखा सकते हैं।",
+    "Request and swap": "अनुरोध भेजें और बदलें",
+    "Send a short message and a time. When they accept, you both get a free video room.": "एक छोटा संदेश और समय भेजें। जब वे मान लें, तो आप दोनों को मुफ़्त वीडियो रूम मिलता है।",
+    "Swaps people could make": "लोग क्या-क्या बदल सकते हैं",
+    "Everyone knows something someone else wants to learn.": "हर किसी के पास कुछ ऐसा है जो कोई और सीखना चाहता है।",
+    "Every skill counts": "हर हुनर मायने रखता है",
+    "Search ideas below. Your skill is not here? Type it in your own words when you sign up, and we will still look for a match.": "नीचे विचार खोजें। आपका हुनर यहाँ नहीं है? जुड़ते समय उसे अपने शब्दों में लिखें, हम फिर भी मेल ढूँढेंगे।",
+    "Search skills, like guitar or Excel": "हुनर खोजें, जैसे गिटार या Excel",
+    "No idea matches that word, but you can still add it as your own skill when you sign up.": "इस शब्द से कोई विचार नहीं मिला, पर जुड़ते समय आप इसे अपने हुनर के रूप में जोड़ सकते हैं।",
+    "Anyone with something to share and something to learn.": "हर वह इंसान जिसके पास बाँटने को कुछ है और सीखने को कुछ।",
+    "Students": "विद्यार्थी",
+    "Pick up a new skill without paying for a course.": "कोर्स की फीस दिए बिना नया हुनर सीखें।",
+    "Homemakers and retired people": "गृहिणियाँ और रिटायर लोग",
+    "Share what you have learned over the years and meet new people.": "सालों में जो सीखा है उसे बाँटें और नए लोगों से मिलें।",
+    "Job seekers": "नौकरी ढूँढने वाले",
+    "Swap interview practice and resume feedback with someone in the same boat.": "अपने जैसे किसी के साथ इंटरव्यू अभ्यास और रिज़्यूमे की राय बदलें।",
+    "Hobbyists": "शौकीन लोग",
+    "Trade guitar for photography, or cooking for a language.": "गिटार के बदले फ़ोटोग्राफ़ी, या खाना बनाने के बदले कोई भाषा।",
+    "Is it really free?": "क्या यह सच में मुफ़्त है?",
+    "Yes. Joining, matching, and video sessions cost nothing. You pay with your time and knowledge, not money.": "हाँ। जुड़ना, मेल पाना और वीडियो सेशन, सब मुफ़्त हैं। आप पैसे नहीं, अपना समय और ज्ञान देते हैं।",
+    "How does a session work?": "सेशन कैसे होता है?",
+    "When a match accepts your request, you both get a video room on Jitsi. Use the time you agreed on. A common plan is 15 minutes of you teaching, then 15 minutes of them teaching.": "जब कोई आपका अनुरोध मान लेता है, तो आप दोनों को Jitsi पर वीडियो रूम मिलता है। तय समय पर मिलें। आम तरीका: 15 मिनट आप सिखाएँ, फिर 15 मिनट वे।",
+    "What if I am not an expert?": "अगर मैं एक्सपर्ट नहीं हूँ तो?",
+    "You don’t need to be. If you know a skill well enough to help a beginner, you can teach it.": "ज़रूरी नहीं। अगर आप किसी हुनर को इतना जानते हैं कि नए इंसान की मदद कर सकें, तो आप उसे सिखा सकते हैं।",
+    "Is it safe?": "क्या यह सुरक्षित है?",
+    "Keep sessions on video, and never share bank details, passwords, or send money. If someone behaves badly, stop the session. Use the Report button on any profile or request to tell us about a problem.": "सेशन वीडियो पर ही रखें, और बैंक की जानकारी या पासवर्ड कभी साझा न करें, न पैसे भेजें। कोई बुरा व्यवहार करे तो सेशन रोक दें। किसी भी प्रोफ़ाइल या अनुरोध पर Report बटन से हमें बताएँ।",
+    "Your next skill is one swap away": "आपका अगला हुनर बस एक स्वैप दूर है",
+    "Create your free profile and see who fits your skills.": "अपनी मुफ़्त प्रोफ़ाइल बनाएँ और देखें कि कौन आपसे मेल खाता है।",
+    "Questions? Write to us": "सवाल हैं? हमें लिखें",
+    "© GyaanBadlo. Made in India, for everyone who wants to learn.": "© ज्ञानबदलो। भारत में बना, हर सीखने वाले के लिए।",
+    // Feedback
+    "Feedback": "फ़ीडबैक",
+    "Send feedback": "फ़ीडबैक भेजें",
+    "Tell us what works, what is confusing, or what you want to see.": "बताएँ क्या अच्छा है, क्या उलझन भरा है, या आप क्या देखना चाहते हैं।",
+    "Your feedback": "आपका फ़ीडबैक",
+    "Your name or email (optional)": "आपका नाम या ईमेल (वैकल्पिक)",
+    "Please write a few words first.": "पहले कुछ शब्द लिखें।",
+    "Sending…": "भेज रहे हैं…",
+    "Thank you! Your feedback was sent.": "धन्यवाद! आपका फ़ीडबैक भेज दिया गया।",
+    // App: account
+    "Create your account": "अपना खाता बनाएँ",
+    "It is free. Use your email and a password.": "यह मुफ़्त है। अपना ईमेल और पासवर्ड इस्तेमाल करें।",
+    "Email": "ईमेल",
+    "Password (at least 6 characters)": "पासवर्ड (कम से कम 6 अक्षर)",
+    "Sign up": "जुड़ें",
+    "Already have an account?": "पहले से खाता है?",
+    "New here?": "नए हैं?",
+    "Welcome back": "वापसी पर स्वागत है",
+    "Log in to see your profile.": "अपनी प्रोफ़ाइल देखने के लिए लॉग इन करें।",
+    "Log out": "लॉग आउट",
+    "Please wait…": "कृपया रुकें…",
+    "Back to app": "ऐप पर वापस",
+    // App: rules
+    "Our rules": "हमारे नियम",
+    "Please read and accept these before you continue.": "आगे बढ़ने से पहले इन्हें पढ़ें और मानें।",
+    "Be respectful. No abusive, hateful, sexual, or threatening language, in your profile, skills, or messages.": "सम्मान से पेश आएँ। प्रोफ़ाइल, हुनर या संदेशों में गाली-गलौज, नफ़रत, अश्लील या धमकी भरी भाषा नहीं।",
+    "Only list real skills that are legal and safe to teach.": "सिर्फ़ असली हुनर लिखें जो कानूनी और सिखाने में सुरक्षित हों।",
+    "Never ask for money, bank details, passwords, or private information.": "कभी पैसे, बैंक जानकारी, पासवर्ड या निजी जानकारी न माँगें।",
+    "Use your real name and honest details.": "अपना असली नाम और सही जानकारी इस्तेमाल करें।",
+    "If you break these rules, your account is suspended automatically. You will see the reason when you log in, and you can contact us if you think it was a mistake.": "ये नियम तोड़ने पर आपका खाता अपने-आप निलंबित हो जाता है। लॉग इन पर आपको कारण दिखेगा, और गलती लगे तो आप हमसे संपर्क कर सकते हैं।",
+    "I have read and agree to these rules.": "मैंने ये नियम पढ़ लिए हैं और मैं इन्हें मानता/मानती हूँ।",
+    "Agree and continue": "मानें और आगे बढ़ें",
+    "Please tick the box to continue.": "आगे बढ़ने के लिए बॉक्स पर टिक करें।",
+    "Your account is suspended": "आपका खाता निलंबित है",
+    "If you think this is a mistake, email": "अगर आपको लगता है कि यह गलती है, तो ईमेल करें",
+    // App: profile
+    "Your profile": "आपकी प्रोफ़ाइल",
+    "Choose photo": "फ़ोटो चुनें",
+    "Photo saved.": "फ़ोटो सेव हो गई।",
+    "Your name": "आपका नाम",
+    "City": "शहर",
+    "For example: Jaipur": "जैसे: जयपुर",
+    "What can you teach?": "आप क्या सिखा सकते हैं?",
+    "For example: Hindi, cricket basics": "जैसे: हिंदी, क्रिकेट की बुनियाद",
+    "What do you want to learn?": "आप क्या सीखना चाहते हैं?",
+    "For example: Excel, spoken English": "जैसे: Excel, बोलचाल की अंग्रेज़ी",
+    "Short bio (optional)": "छोटा परिचय (वैकल्पिक)",
+    "One or two lines about you": "अपने बारे में एक-दो पंक्तियाँ",
+    "Save profile": "प्रोफ़ाइल सेव करें",
+    "Saving…": "सेव हो रहा है…",
+    "Saved! Your profile is ready.": "सेव हो गया! आपकी प्रोफ़ाइल तैयार है।",
+    // App: matches
+    "Your matches": "आपके मेल",
+    "Save your profile to see people who fit your skills.": "अपने हुनर से मेल खाते लोगों को देखने के लिए प्रोफ़ाइल सेव करें।",
+    "Search by name or skill": "नाम या हुनर से खोजें",
+    "All cities": "सभी शहर",
+    "Perfect swaps only": "सिर्फ़ परफ़ेक्ट स्वैप",
+    "No matches yet. Invite a friend to join, or try other skill words.": "अभी कोई मेल नहीं। किसी दोस्त को बुलाएँ, या दूसरे शब्द आज़माएँ।",
+    "No one matches these filters.": "इन फ़िल्टर से कोई नहीं मिला।",
+    "Perfect swap": "परफ़ेक्ट स्वैप",
+    "You can teach them": "आप उन्हें सिखा सकते हैं",
+    "They can teach you": "वे आपको सिखा सकते हैं",
+    "Request swap": "स्वैप का अनुरोध",
+    "Send request": "अनुरोध भेजें",
+    "Short message, for example: Hi! Can we swap?": "छोटा संदेश, जैसे: नमस्ते! क्या हम स्वैप करें?",
+    "A time that suits you, for example: Sat 6 PM": "आपको सही लगने वाला समय, जैसे: शनि शाम 6 बजे",
+    "Request sent. Waiting for their reply.": "अनुरोध भेज दिया। उनके जवाब का इंतज़ार है।",
+    "They sent you a request. See Swap requests below.": "उन्होंने आपको अनुरोध भेजा है। नीचे स्वैप अनुरोध देखें।",
+    "Swap accepted. See Swap requests below.": "स्वैप मंज़ूर। नीचे स्वैप अनुरोध देखें।",
+    "Report": "रिपोर्ट",
+    "Send report": "रिपोर्ट भेजें",
+    "What happened? (optional)": "क्या हुआ? (वैकल्पिक)",
+    "Spam or fake profile": "स्पैम या नकली प्रोफ़ाइल",
+    "Harassment or abusive behavior": "परेशान करना या गाली-गलौज",
+    "Asked for money or personal details": "पैसे या निजी जानकारी माँगी",
+    "Inappropriate content": "अनुचित सामग्री",
+    "Something else": "कुछ और",
+    // App: requests, chat, reviews
+    "Swap requests": "स्वैप अनुरोध",
+    "Reply to requests and open your video room here.": "यहाँ अनुरोधों का जवाब दें और वीडियो रूम खोलें।",
+    "No requests yet. Send one from your matches.": "अभी कोई अनुरोध नहीं। अपने मेल में से किसी को भेजें।",
+    "Accept": "मंज़ूर करें",
+    "Decline": "मना करें",
+    "Accepted": "मंज़ूर",
+    "Declined": "मना किया",
+    "Waiting for their reply.": "उनके जवाब का इंतज़ार है।",
+    "Open video room": "वीडियो रूम खोलें",
+    "Video rooms open on Jitsi, which is free. The first person to enter may be asked to log in with Google or GitHub.": "वीडियो रूम Jitsi पर खुलते हैं, जो मुफ़्त है। सबसे पहले आने वाले से Google या GitHub से लॉग इन करने को कहा जा सकता है।",
+    "Open chat": "चैट खोलें",
+    "Hide chat": "चैट छिपाएँ",
+    "Type a message": "संदेश लिखें",
+    "Send": "भेजें",
+    "No messages yet. Say hello and agree a time.": "अभी कोई संदेश नहीं। नमस्ते कहें और समय तय करें।",
+    "Rate this swap": "इस स्वैप को रेट करें",
+    "Submit rating": "रेटिंग भेजें",
+    "A short comment (optional)": "एक छोटी टिप्पणी (वैकल्पिक)",
+    "Poor": "खराब", "Fair": "ठीक-ठाक", "Good": "अच्छा", "Very good": "बहुत अच्छा", "Excellent": "शानदार"
+  };
+
+  var PAT = [
+    [/^Logged in as (.+)$/, function (m) { return m[1] + " के रूप में लॉग इन हैं"; }],
+    [/^(\d+) (?:person fits|people fit) your skills\.$/, function (m) { return m[1] + " लोग आपके हुनर से मेल खाते हैं।"; }],
+    [/^Teaches: (.*)$/, function (m) { return "सिखाते हैं: " + m[1]; }],
+    [/^Wants to learn: (.*)$/, function (m) { return "सीखना चाहते हैं: " + m[1]; }],
+    [/^Message: (.*)$/, function (m) { return "संदेश: " + m[1]; }],
+    [/^Suggested time: (.*)$/, function (m) { return "सुझाया समय: " + m[1]; }],
+    [/^From (.+)$/, function (m) { return m[1] + " की ओर से"; }],
+    [/^To (.+)$/, function (m) { return m[1] + " को"; }]
+  ];
+
+  var lang = "en";
+  try { lang = localStorage.getItem("lang") || ((navigator.language || "").slice(0, 2) === "hi" ? "hi" : "en"); } catch (e) {}
+  var origText = new WeakMap(), origAttr = new WeakMap(), ATTRS = ["placeholder", "aria-label"];
+
+  function tr(s) {
+    var k = s.replace(/\s+/g, " ").trim();
+    if (!k) return null;
+    if (HI[k]) return HI[k];
+    for (var i = 0; i < PAT.length; i++) { var m = PAT[i][0].exec(k); if (m) return PAT[i][1](m); }
+    return null;
+  }
+  function doText(n) {
+    if (!origText.has(n)) origText.set(n, n.nodeValue);
+    var o = origText.get(n), t = lang === "hi" ? tr(o) : null;
+    n.nodeValue = t || o;
+  }
+  function doEl(el) {
+    var rec = origAttr.get(el) || {};
+    ATTRS.forEach(function (a) {
+      if (!el.hasAttribute(a)) return;
+      if (!(a in rec)) rec[a] = el.getAttribute(a);
+      var t = lang === "hi" ? tr(rec[a]) : null;
+      el.setAttribute(a, t || rec[a]);
+    });
+    origAttr.set(el, rec);
+  }
+  function apply(root) {
+    if (root.nodeType === 3) { doText(root); return; }
+    if (root.nodeType !== 1) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) {
+      var p = n.parentNode && n.parentNode.nodeName;
+      if (p !== "SCRIPT" && p !== "STYLE") doText(n);
+    }
+    doEl(root);
+    root.querySelectorAll("[placeholder],[aria-label]").forEach(doEl);
+  }
+
+  var btn, obs;
+  function setTitle() {
+    if (!document.documentElement.dataset.t) document.documentElement.dataset.t = document.title;
+    document.title = lang === "hi" ? document.documentElement.dataset.t.replace(/Teach one skill, learn another/, "एक हुनर सिखाओ, दूसरा सीखो") : document.documentElement.dataset.t;
+  }
+  function run() {
+    obs.disconnect();
+    document.documentElement.lang = lang;
+    apply(document.body);
+    setTitle();
+    btn.textContent = lang === "hi" ? "English" : "हिन्दी";
+    btn.setAttribute("aria-label", lang === "hi" ? "Switch to English" : "हिन्दी में बदलें");
+    watch();
+  }
+  function watch() {
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  var css = document.createElement("style");
+  css.textContent = ".langbtn{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font:500 15px 'Hind',system-ui,sans-serif;cursor:pointer}.langbtn:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}";
+  document.head.appendChild(css);
+
+  btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "langbtn";
+  var bar = document.querySelector("nav") || document.querySelector("header");
+  if (bar) bar.insertBefore(btn, bar.lastElementChild);
+  else { btn.style.cssText = "position:fixed;top:12px;right:12px;z-index:60"; document.body.appendChild(btn); }
+
+  obs = new MutationObserver(function (muts) {
+    obs.disconnect();
+    muts.forEach(function (m) {
+      if (m.type === "characterData") { origText.set(m.target, m.target.nodeValue); if (lang === "hi") doText(m.target); }
+      else m.addedNodes.forEach(function (n) { if (n.nodeType === 3 || n.nodeType === 1) apply(n); });
+    });
+    watch();
+  });
+
+  btn.addEventListener("click", function () {
+    lang = lang === "hi" ? "en" : "hi";
+    try { localStorage.setItem("lang", lang); } catch (e) {}
+    run();
+  });
+  run();
+})();
