@@ -24,7 +24,7 @@
     '<p class="sf-small">Made in India, for everyone who wants to learn.</p></div>' +
     '<div><h4>What you get</h4><ul><li>Free skill swaps</li><li>Hindi and English</li><li>Free video sessions on Jitsi</li><li>Ratings and reviews</li></ul></div>' +
     '<div><h4>Legal &amp; policies</h4><ul><li><a href="legal.html#privacy">Privacy Policy</a></li><li><a href="legal.html#terms">Terms &amp; Conditions</a></li><li><a href="legal.html#safety">Safety tips</a></li></ul></div>' +
-    '<div><h4>Support &amp; contact</h4><p>India</p><p><a href="mailto:buildbydiscipline83@gmail.com">buildbydiscipline83@gmail.com</a></p>' +
+    '<div><h4>Support &amp; contact</h4><p>India</p><p><a href="mailto:supportgyaanbadlo@gmail.com">supportgyaanbadlo@gmail.com</a></p>' +
     '<p class="sf-small">Response time: within 48 hours</p></div>' +
     '<div><h4>Connect on Instagram</h4><div id="sfqr" role="img" aria-label="QR code for our Instagram page"></div>' +
     '<p><a href="' + INSTA + '" target="_blank" rel="noopener">@ur.anuj16</a></p></div>' +

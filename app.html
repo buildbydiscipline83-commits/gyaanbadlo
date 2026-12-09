@@ -82,6 +82,34 @@ a.btn{text-decoration:none;margin-top:10px;padding:8px 20px;font-size:16px}
 .bub.me{align-self:flex-end;background:var(--marigold);color:#1E1B3A;border-color:var(--marigold)}
 .chat input{margin:0 0 8px}
 .person p.rating{font-weight:500;color:var(--ink)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.stage-in{animation:rise .45s ease both}
+@media (prefers-reduced-motion:reduce){.stage-in{animation:none}}
+body[data-stage="auth"] .stepper,body[data-stage="gate"] .stepper{display:none}
+body[data-stage="auth"] .wrap,body[data-stage="dashboard"] .wrap{max-width:900px}
+body[data-stage="profile"]{background:linear-gradient(180deg,rgba(245,184,46,.18),transparent 340px) var(--paper)}
+.authwrap{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--card)}
+.brandside{background:#2B2A6F;color:#fff;padding:44px 36px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.brandside h2{color:#fff;font-size:34px}
+.brandside p{margin:0;color:#D8D6F5}
+.brandside ul{list-style:none;padding:0;margin:8px 0 0}
+.brandside li{margin:8px 0;padding-left:26px;position:relative;color:#fff}
+.brandside li::before{content:"✓";position:absolute;left:0;color:#F5B82E;font-weight:700}
+.formside{padding:40px 36px}
+@media (max-width:760px){.authwrap{grid-template-columns:1fr}.brandside,.formside{padding:28px 24px}}
+.stepper{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 18px;font-size:15px}
+.stepper li{flex:1;border-top:4px solid var(--line);padding-top:6px;color:var(--muted)}
+.stepper li.on{border-color:var(--marigold);color:var(--ink);font-weight:500}
+.stepper li.done{border-color:var(--indigo)}
+.dashbar{display:flex;flex-wrap:wrap;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 18px;margin-bottom:14px}
+.dashbar .grow{flex:1;min-width:170px}
+.level{font-size:15px;color:var(--muted)}
+.level b{color:var(--ink)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--marigold);width:0}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1}
+.tabs[hidden],.dashbar[hidden]{display:none !important}
 .foot{margin-top:28px;padding-bottom:70px;color:var(--muted);font-size:15px}
 .foot a{color:var(--indigo)}
 .fb-circle{position:fixed;right:18px;bottom:22px;width:72px;height:72px;border-radius:50%;border:0;background:var(--btn);color:var(--btn-text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:500 12px "Hind",sans-serif;line-height:1.1;cursor:pointer;z-index:50;box-shadow:0 4px 14px rgba(30,27,58,.28)}
@@ -101,23 +129,55 @@ a.btn{text-decoration:none;margin-top:10px;padding:8px 20px;font-size:16px}
 .fb-msg.ok{color:var(--fb-ok)}
 </style>
 </head>
-<body>
+<body data-stage="auth">
 <div class="wrap">
   <header>
     <a class="logo" href="index.html">Gyaan<span>Badlo</span></a>
     <button class="btn ghost" id="logout" hidden>Log out</button>
   </header>
 
-  <div class="card" id="authView" hidden>
+  <ol class="stepper" id="stepper"><li>Account</li><li>Profile</li><li>Matches</li></ol>
+
+  <div class="dashbar" id="dashBar" hidden>
+    <span class="avatar" id="barAvatar" aria-hidden="true"></span>
+    <div class="grow"><b id="barName"></b>
+      <div class="level"><span>Gyaan level</span>: <b id="lvName"></b> · <span id="lvSwaps"></span> <b id="lvBadge"></b></div>
+      <div class="bar"><i id="lvBar"></i></div></div>
+    <button type="button" class="btn ghost" id="editBtn">Edit profile</button>
+    <button type="button" class="btn ghost" id="pwBtn">Change password</button>
+  </div>
+  <div class="tabs" id="dashTabs" hidden>
+    <button type="button" class="btn" id="tabMatches">Your matches</button>
+    <button type="button" class="btn ghost" id="tabReqs">Swap requests <span id="reqCount"></span></button>
+  </div>
+
+  <div class="authwrap" id="authView" hidden>
+    <aside class="brandside"><h2>Teach one skill. Learn another.</h2><p>Swap what you know with someone who knows what you want to learn.</p>
+      <ul><li>Free, always</li><li>Real people, real video sessions</li><li>Ratings that build trust</li></ul></aside>
+    <div class="formside">
     <h1 id="authTitle">Create your account</h1>
     <p class="sub" id="authSub">It is free. Use your email and a password.</p>
     <form id="authForm">
       <div><label for="email">Email</label><input id="email" type="email" required autocomplete="email"></div>
       <div><label for="password">Password (at least 8 characters)</label><input id="password" type="password" required minlength="8" autocomplete="current-password"></div>
+      <button class="link" id="forgotBtn" type="button" hidden>Forgot password?</button>
       <button class="btn" id="authBtn" type="submit">Sign up</button>
       <p class="msg" id="authMsg" role="status"></p>
     </form>
     <p class="switch"><span id="switchText">Already have an account?</span> <button class="link" id="switchBtn" type="button">Log in</button></p>
+    </div>
+  </div>
+
+  <div class="card" id="recView" hidden>
+    <h1>Set your new password</h1>
+    <p class="sub">Choose a password with at least 8 characters.</p>
+    <form id="recForm">
+      <div><label for="newPw">New password</label><input id="newPw" type="password" required minlength="8" autocomplete="new-password"></div>
+      <div><label for="newPw2">Type it again</label><input id="newPw2" type="password" required minlength="8" autocomplete="new-password"></div>
+      <button class="btn" type="submit">Set password</button>
+      <button class="link" type="button" id="recCancel" hidden>Cancel</button>
+      <p class="msg" id="recMsg" role="status"></p>
+    </form>
   </div>
 
   <div class="card" id="termsView" hidden>
@@ -138,11 +198,11 @@ a.btn{text-decoration:none;margin-top:10px;padding:8px 20px;font-size:16px}
   <div class="card" id="suspView" hidden>
     <h1>Your account is suspended</h1>
     <p class="sub" id="banReason"></p>
-    <p>If you think this is a mistake, email <a href="mailto:buildbydiscipline83@gmail.com">buildbydiscipline83@gmail.com</a>.</p>
+    <p>If you think this is a mistake, email <a href="mailto:supportgyaanbadlo@gmail.com">supportgyaanbadlo@gmail.com</a>.</p>
   </div>
 
   <div class="card" id="profileView" hidden>
-    <h1>Your profile</h1>
+    <h1>Tell us about you</h1>
     <p class="who" id="who"></p>
     <div class="phead" id="profileSummary" hidden>
       <span class="avatar" id="sumAvatar" aria-hidden="true"></span>
@@ -201,11 +261,12 @@ function say(el, text, kind) { el.textContent = text; el.className = "msg" + (ki
 function setMode(m) {
   mode = m;
   var s = m === "signup";
-  $("authTitle").textContent = s ? "Create your account" : "Welcome back";
+  $("authTitle").textContent = s ? "Create your GyaanBadlo account" : "Log in to GyaanBadlo";
   $("authSub").textContent = s ? "It is free. Use your email and a password." : "Log in to see your profile.";
   $("authBtn").textContent = s ? "Sign up" : "Log in";
   $("switchText").textContent = s ? "Already have an account?" : "New here?";
   $("switchBtn").textContent = s ? "Log in" : "Sign up";
+  $("forgotBtn").hidden = s;
   $("password").autocomplete = s ? "new-password" : "current-password";
   say($("authMsg"), "");
 }
@@ -214,17 +275,18 @@ async function show(user) {
   currentUser = user;
   $("authView").hidden = !!user;
   $("logout").hidden = !user;
-  ["profileView", "matchView", "reqView", "termsView", "suspView"].forEach(function (id) { $(id).hidden = true; });
-  if (!user) return;
+  ["profileView", "matchView", "reqView", "termsView", "suspView", "recView", "dashBar", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
+  if (!user) { setStage("auth"); return; }
   $("who").textContent = "Logged in as " + user.email;
   var sp = await sb.from("suspended").select("reason").eq("user_id", user.id).maybeSingle();
   if (sp.data) {
     $("banReason").textContent = sp.data.reason || "Your account was suspended for breaking our rules.";
     $("suspView").hidden = false;
+    setStage("gate");
     return;
   }
   var t = await sb.from("terms_accepted").select("user_id").eq("user_id", user.id).maybeSingle();
-  if (!t.error && !t.data) { $("termsView").hidden = false; return; }
+  if (!t.error && !t.data) { $("termsView").hidden = false; setStage("gate"); return; }
   $("profileView").hidden = false;
   setComplete(false);
   await loadProfile();
@@ -233,12 +295,68 @@ async function show(user) {
 function isComplete(p) {
   return !!(p && (p.name || "").trim() && (p.can_teach || "").trim() && (p.wants_to_learn || "").trim());
 }
+var curStage = "";
+function setStage(st) {
+  document.body.dataset.stage = st;
+  var idx = st === "profile" ? 1 : st === "dashboard" ? 2 : -1, lis = $("stepper").children;
+  for (var i = 0; i < lis.length; i++) lis[i].className = i < idx ? "done" : (i === idx ? "on" : "");
+  if (st !== curStage) {
+    curStage = st;
+    var w = document.querySelector(".wrap");
+    w.classList.remove("stage-in");
+    void w.offsetWidth;
+    w.classList.add("stage-in");
+    window.scrollTo(0, 0);
+  }
+}
+function setTab(t) {
+  $("matchView").hidden = t !== "matches";
+  $("reqView").hidden = t !== "requests";
+  $("tabMatches").className = "btn" + (t === "matches" ? "" : " ghost");
+  $("tabReqs").className = "btn" + (t === "requests" ? "" : " ghost");
+}
 function setComplete(done, p) {
+  $("profileView").hidden = done;
   $("profileForm").hidden = done;
-  $("profileSummary").hidden = !done;
-  $("matchView").hidden = !done;
-  $("reqView").hidden = !done;
-  if (done && p) { $("sumName").textContent = p.name || ""; setAvatar($("sumAvatar"), p.avatar_url || avatarUrl, p.name); }
+  $("profileSummary").hidden = true;
+  $("dashBar").hidden = !done;
+  $("dashTabs").hidden = !done;
+  if (done) {
+    $("barName").textContent = (p && p.name) || "";
+    setAvatar($("barAvatar"), (p && p.avatar_url) || avatarUrl, p && p.name);
+    setTab("matches");
+  } else {
+    $("matchView").hidden = true;
+    $("reqView").hidden = true;
+  }
+  setStage(done ? "dashboard" : "profile");
+}
+function editProfileMode() {
+  $("profileView").hidden = false;
+  $("profileForm").hidden = false;
+  $("profileSummary").hidden = true;
+  ["dashBar", "dashTabs", "matchView", "reqView"].forEach(function (id) { $(id).hidden = true; });
+  setStage("profile");
+}
+function renderDash() {
+  var swaps = reqs.filter(function (q) { return q.status === "accepted"; }).length;
+  var L = [["Learner", 0], ["Explorer", 1], ["Mentor", 3], ["Guru", 10]], i = 0;
+  L.forEach(function (x, n) { if (swaps >= x[1]) i = n; });
+  var next = L[i + 1];
+  $("lvName").textContent = L[i][0];
+  $("lvSwaps").textContent = swaps + (swaps === 1 ? " swap" : " swaps");
+  $("lvBar").style.width = (next ? Math.round((swaps - L[i][1]) / (next[1] - L[i][1]) * 100) : 100) + "%";
+  var mine = reviewsBy[currentUser.id] || [];
+  var avg = mine.length ? mine.reduce(function (t, x) { return t + x.stars; }, 0) / mine.length : 0;
+  $("lvBadge").textContent = mine.length >= 3 && avg >= 4.5 ? "· Top rated" : "";
+  var pend = reqs.filter(function (q) { return q.status === "pending" && q.to_id === currentUser.id; }).length;
+  $("reqCount").textContent = pend ? "(" + pend + ")" : "";
+}
+function showRecovery(canCancel) {
+  ["authView", "profileView", "matchView", "reqView", "termsView", "suspView", "dashBar", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
+  $("recView").hidden = false;
+  $("recCancel").hidden = !canCancel;
+  setStage("gate");
 }
 
 async function loadProfile() {
@@ -376,6 +494,7 @@ async function loadMatches(me) {
   lastAll = pr.data.filter(function (p) { return !reportedIds[p.id]; });
   renderMatches(me, lastAll);
   renderRequests();
+  renderDash();
 }
 
 function makeRequestForm(parent, p) {
@@ -715,7 +834,7 @@ $("authForm").addEventListener("submit", async function (e) {
   $("authBtn").disabled = true;
   say($("authMsg"), "Please wait…");
   var r = mode === "signup"
-    ? await sb.auth.signUp({ email: email, password: password })
+    ? await sb.auth.signUp({ email: email, password: password, options: { emailRedirectTo: location.origin + "/app.html" } })
     : await sb.auth.signInWithPassword({ email: email, password: password });
   $("authBtn").disabled = false;
   if (r.error) { say($("authMsg"), r.error.message, "err"); return; }
@@ -781,22 +900,50 @@ $("photoFile").addEventListener("change", async function () {
   inp.value = "";
 });
 
-$("editProfile").addEventListener("click", function () {
-  $("profileForm").hidden = false;
-  $("profileSummary").hidden = true;
-  $("name").focus();
-});
+$("editProfile").addEventListener("click", editProfileMode);
+$("editBtn").addEventListener("click", editProfileMode);
+$("tabMatches").addEventListener("click", function () { setTab("matches"); });
+$("tabReqs").addEventListener("click", function () { setTab("requests"); });
+$("pwBtn").addEventListener("click", function () { showRecovery(true); });
+$("recCancel").addEventListener("click", function () { $("recView").hidden = true; show(currentUser); });
 
 $("logout").addEventListener("click", async function () { await sb.auth.signOut(); });
 
+var recovering = /type=recovery/.test(location.hash);
 sb.auth.onAuthStateChange(function (event, session) {
   var user = session ? session.user : null;
+  if (event === "PASSWORD_RECOVERY") { recovering = true; currentUser = user; showRecovery(false); return; }
+  if (recovering) return;
   if ((user && !currentUser) || (!user && currentUser)) show(user);
 });
 
 sb.auth.getSession().then(function (r) {
+  if (recovering) return;
   show(r.data.session ? r.data.session.user : null);
 });
+
+$("forgotBtn").addEventListener("click", async function () {
+  var email = $("email").value.trim();
+  if (!email) { say($("authMsg"), "Type your email above first, then click Forgot password.", "err"); return; }
+  say($("authMsg"), "Please wait…");
+  var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + "/app.html" });
+  if (r.error) say($("authMsg"), r.error.message, "err");
+  else say($("authMsg"), "If this email has an account, we sent a link to set a new password.", "ok");
+});
+
+$("recForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  var a = $("newPw").value;
+  if (a !== $("newPw2").value) { say($("recMsg"), "The two passwords do not match.", "err"); return; }
+  var r = await sb.auth.updateUser({ password: a });
+  if (r.error) { say($("recMsg"), r.error.message, "err"); return; }
+  say($("recMsg"), "Password updated.", "ok");
+  recovering = false;
+  try { history.replaceState(null, "", location.pathname); } catch (x) {}
+  $("recForm").reset();
+  setTimeout(function () { $("recView").hidden = true; show(currentUser); }, 900);
+});
+
 setMode("signup");
 </script>
 <button class="fb-circle" id="fbOpen" type="button" aria-label="Send feedback" aria-expanded="false" aria-controls="fbPanel">
