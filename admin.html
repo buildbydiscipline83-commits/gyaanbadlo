@@ -42,7 +42,7 @@ h1{font-size:30px;color:var(--indigo);margin-bottom:4px}
 .tag.red{background:var(--err);color:#FFFFFF}
 .card h3{font-size:20px}
 .card p{margin:4px 0;color:var(--muted);font-size:16px}
-.card p.main{color:var(--ink)}
+.card p.main{color:var(--ink);white-space:pre-wrap}
 .small{font-size:14px !important}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .msg{font-weight:500}
@@ -60,7 +60,8 @@ h1{font-size:30px;color:var(--indigo);margin-bottom:4px}
   <div id="status" class="card"><p class="msg" id="statusMsg">Loading…</p></div>
 
   <div id="panel" hidden>
-    <h1>Reports</h1>
+    <div class="filters" id="tabs"></div>
+    <h1 id="title">Reports</h1>
     <p class="sub" id="summary"></p>
     <div class="filters" id="filters"></div>
     <div id="list"></div>
@@ -75,6 +76,7 @@ var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 var $ = function (id) { return document.getElementById(id); };
 
 var reports = [], people = {}, suspended = {}, counts = {}, filter = "open";
+var feedback = [], fbError = "", view = "reports";
 
 function say(text, isErr) {
   $("status").hidden = false;
@@ -134,6 +136,9 @@ async function load() {
     say("Could not load data. " + (rr.error || pr.error || sp.error).message, true);
     return;
   }
+  var fb = await sb.from("feedback").select("*").order("created_at", { ascending: false }).limit(200);
+  fbError = fb.error ? fb.error.message : "";
+  feedback = fb.error ? [] : fb.data;
   reports = rr.data;
   people = {};
   pr.data.forEach(function (p) { people[p.id] = p; });
@@ -144,7 +149,49 @@ async function load() {
   render();
 }
 
+function renderTabs() {
+  var t = $("tabs");
+  t.textContent = "";
+  btn(t, "Reports", view === "reports" ? "on" : "ghost", async function () { view = "reports"; render(); });
+  btn(t, "Feedback (" + feedback.length + ")", view === "feedback" ? "on" : "ghost", async function () { view = "feedback"; render(); });
+}
+
+function renderFeedback() {
+  $("title").textContent = "Feedback";
+  $("summary").textContent = feedback.length ? feedback.length + " messages from visitors." : "";
+  $("filters").textContent = "";
+  var list = $("list");
+  list.textContent = "";
+  if (fbError || !feedback.length) {
+    var e = document.createElement("div");
+    e.className = "card";
+    line(e, fbError ? "Could not load feedback. " + fbError : "No feedback yet.");
+    list.appendChild(e);
+    return;
+  }
+  feedback.forEach(function (f) {
+    var c = document.createElement("div");
+    c.className = "card";
+    line(c, new Date(f.created_at).toLocaleString() + (f.page ? " on " + f.page : ""), "small");
+    line(c, f.message, "main");
+    if (f.contact) line(c, "From: " + f.contact, "small");
+    var row = document.createElement("div");
+    row.className = "actions";
+    btn(row, "Delete", "ghost", async function () {
+      if (!confirm("Delete this feedback?")) return;
+      var x = await sb.from("feedback").delete().eq("id", f.id);
+      if (x.error) { alert("Could not delete. " + x.error.message); return; }
+      load();
+    });
+    c.appendChild(row);
+    list.appendChild(c);
+  });
+}
+
 function render() {
+  renderTabs();
+  if (view === "feedback") { renderFeedback(); return; }
+  $("title").textContent = "Reports";
   var open = reports.filter(function (r) { return r.status === "open"; }).length;
   var handled = reports.length - open;
   $("summary").textContent = reports.length + " reports in total. " + open + " still open.";
