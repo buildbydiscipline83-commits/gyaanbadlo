@@ -61,6 +61,10 @@ a.btn{text-decoration:none;margin-top:10px;padding:8px 20px;font-size:16px}
 .reportbox>button.btn{font-size:14px;padding:4px 14px}
 .note{color:var(--muted);font-size:15px;margin:12px 0 0}
 [hidden]{display:none !important}
+.rules{padding-left:20px;color:var(--muted)}
+.rules li{margin:8px 0}
+.agree{display:flex;align-items:flex-start;margin:18px 0 14px;font-size:16px}
+.agree input{width:auto;margin:5px 10px 0 0}
 .foot{margin-top:28px;padding-bottom:70px;color:var(--muted);font-size:15px}
 .foot a{color:var(--indigo)}
 .fb-circle{position:fixed;right:18px;bottom:22px;width:72px;height:72px;border-radius:50%;border:0;background:var(--btn);color:var(--btn-text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:500 12px "Hind",sans-serif;line-height:1.1;cursor:pointer;z-index:50;box-shadow:0 4px 14px rgba(30,27,58,.28)}
@@ -97,6 +101,27 @@ a.btn{text-decoration:none;margin-top:10px;padding:8px 20px;font-size:16px}
       <p class="msg" id="authMsg" role="status"></p>
     </form>
     <p class="switch"><span id="switchText">Already have an account?</span> <button class="link" id="switchBtn" type="button">Log in</button></p>
+  </div>
+
+  <div class="card" id="termsView" hidden>
+    <h1>Our rules</h1>
+    <p class="sub">Please read and accept these before you continue.</p>
+    <ul class="rules">
+      <li>Be respectful. No abusive, hateful, sexual, or threatening language, in your profile, skills, or messages.</li>
+      <li>Only list real skills that are legal and safe to teach.</li>
+      <li>Never ask for money, bank details, passwords, or private information.</li>
+      <li>Use your real name and honest details.</li>
+      <li>If you break these rules, your account is suspended automatically. You will see the reason when you log in, and you can contact us if you think it was a mistake.</li>
+    </ul>
+    <label class="agree"><input type="checkbox" id="agreeBox"> I have read and agree to these rules.</label>
+    <button class="btn" id="agreeBtn" type="button">Agree and continue</button>
+    <p class="msg" id="termsMsg" role="status"></p>
+  </div>
+
+  <div class="card" id="suspView" hidden>
+    <h1>Your account is suspended</h1>
+    <p class="sub" id="banReason"></p>
+    <p>If you think this is a mistake, email <a href="mailto:buildbydiscipline83@gmail.com">buildbydiscipline83@gmail.com</a>.</p>
   </div>
 
   <div class="card" id="profileView" hidden>
@@ -152,14 +177,25 @@ function setMode(m) {
   say($("authMsg"), "");
 }
 
-function show(user) {
+async function show(user) {
   currentUser = user;
   $("authView").hidden = !!user;
-  $("profileView").hidden = !user;
   $("logout").hidden = !user;
-  $("matchView").hidden = !user;
-  $("reqView").hidden = !user;
-  if (user) { $("who").textContent = "Logged in as " + user.email; loadProfile(); }
+  ["profileView", "matchView", "reqView", "termsView", "suspView"].forEach(function (id) { $(id).hidden = true; });
+  if (!user) return;
+  $("who").textContent = "Logged in as " + user.email;
+  var sp = await sb.from("suspended").select("reason").eq("user_id", user.id).maybeSingle();
+  if (sp.data) {
+    $("banReason").textContent = sp.data.reason || "Your account was suspended for breaking our rules.";
+    $("suspView").hidden = false;
+    return;
+  }
+  var t = await sb.from("terms_accepted").select("user_id").eq("user_id", user.id).maybeSingle();
+  if (!t.error && !t.data) { $("termsView").hidden = false; return; }
+  $("profileView").hidden = false;
+  $("matchView").hidden = false;
+  $("reqView").hidden = false;
+  loadProfile();
 }
 
 async function loadProfile() {
@@ -477,8 +513,16 @@ $("profileForm").addEventListener("submit", async function (e) {
   if (r.error) say($("profMsg"), "Could not save. " + r.error.message, "err");
   else {
     say($("profMsg"), "Saved! Your profile is ready.", "ok");
+    setTimeout(function () { show(currentUser); }, 600);
     loadMatches({ can_teach: $("teach").value, wants_to_learn: $("learn").value });
   }
+});
+
+$("agreeBtn").addEventListener("click", async function () {
+  if (!$("agreeBox").checked) { say($("termsMsg"), "Please tick the box to continue.", "err"); return; }
+  var r = await sb.from("terms_accepted").insert({ user_id: currentUser.id });
+  if (r.error && r.error.code !== "23505") { say($("termsMsg"), "Could not save. " + r.error.message, "err"); return; }
+  show(currentUser);
 });
 
 $("logout").addEventListener("click", async function () { await sb.auth.signOut(); });
