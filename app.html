@@ -65,6 +65,16 @@ a.btn{text-decoration:none;margin-top:10px;padding:8px 20px;font-size:16px}
 .rules li{margin:8px 0}
 .agree{display:flex;align-items:flex-start;margin:18px 0 14px;font-size:16px}
 .agree input{width:auto;margin:5px 10px 0 0}
+.avatar{width:56px;height:56px;border-radius:50%;background:var(--marigold);color:#1E1B3A;display:inline-flex;align-items:center;justify-content:center;font-family:"Baloo 2",sans-serif;font-weight:700;font-size:24px;overflow:hidden;flex:none}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar.big{width:84px;height:84px;font-size:34px}
+.phead{display:flex;gap:14px;align-items:center}
+.photo{display:flex;gap:16px;align-items:center;margin-bottom:6px}
+.photo .msg{min-height:0;margin-top:6px}
+.filterbar{display:grid;gap:10px;margin:8px 0 6px}
+.filterbar input,.filterbar select{width:100%;padding:10px 14px;margin:0;border:1px solid var(--line);border-radius:10px;font:400 16px "Hind",sans-serif;background:var(--paper);color:var(--ink)}
+.chk{display:flex;align-items:center;font-size:16px}
+.chk input{width:auto !important;margin:0 8px 0 0 !important}
 .foot{margin-top:28px;padding-bottom:70px;color:var(--muted);font-size:15px}
 .foot a{color:var(--indigo)}
 .fb-circle{position:fixed;right:18px;bottom:22px;width:72px;height:72px;border-radius:50%;border:0;background:var(--btn);color:var(--btn-text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:500 12px "Hind",sans-serif;line-height:1.1;cursor:pointer;z-index:50;box-shadow:0 4px 14px rgba(30,27,58,.28)}
@@ -128,10 +138,17 @@ a.btn{text-decoration:none;margin-top:10px;padding:8px 20px;font-size:16px}
     <h1>Your profile</h1>
     <p class="who" id="who"></p>
     <form id="profileForm">
+      <div class="photo">
+        <span class="avatar big" id="avatarBox" aria-hidden="true"></span>
+        <div><button type="button" class="btn ghost" id="photoBtn">Choose photo</button>
+        <input id="photoFile" type="file" accept="image/*" hidden>
+        <p class="msg" id="photoMsg" role="status"></p></div>
+      </div>
       <div><label for="name">Your name</label><input id="name" required autocomplete="name"></div>
       <div><label for="city">City</label><input id="city" autocomplete="address-level2" placeholder="For example: Jaipur"></div>
       <div><label for="teach">What can you teach?</label><input id="teach" required placeholder="For example: Hindi, cricket basics"></div>
       <div><label for="learn">What do you want to learn?</label><input id="learn" required placeholder="For example: Excel, spoken English"></div>
+      <div><label for="bio">Short bio (optional)</label><input id="bio" maxlength="300" placeholder="One or two lines about you"></div>
       <button class="btn" id="saveBtn" type="submit">Save profile</button>
       <p class="msg" id="profMsg" role="status"></p>
     </form>
@@ -140,6 +157,11 @@ a.btn{text-decoration:none;margin-top:10px;padding:8px 20px;font-size:16px}
   <div class="card matches" id="matchView" hidden>
     <h2>Your matches</h2>
     <p class="sub" id="matchSub">Save your profile to see people who fit your skills.</p>
+    <div class="filterbar">
+      <input id="fSearch" type="search" placeholder="Search by name or skill" aria-label="Search matches">
+      <select id="fCity" aria-label="Filter by city"><option value="">All cities</option></select>
+      <label class="chk"><input type="checkbox" id="fBoth"> Perfect swaps only</label>
+    </div>
     <div id="matchList"></div>
   </div>
 
@@ -206,6 +228,9 @@ async function loadProfile() {
     $("city").value = r.data.city || "";
     $("teach").value = r.data.can_teach || "";
     $("learn").value = r.data.wants_to_learn || "";
+    $("bio").value = r.data.bio || "";
+    avatarUrl = r.data.avatar_url || "";
+    setAvatar($("avatarBox"), avatarUrl, r.data.name);
     loadMatches(r.data);
   }
 }
@@ -286,7 +311,7 @@ function line(parent, text, tag) {
   return p;
 }
 
-var lastMe = null, reqs = [], people = {}, reportedIds = {};
+var lastMe = null, reqs = [], people = {}, reportedIds = {}, lastAll = null, avatarUrl = "";
 var REASONS = ["Spam or fake profile", "Harassment or abusive behavior", "Asked for money or personal details", "Inappropriate content", "Something else"];
 
 function addButton(parent, text, cls, fn) {
@@ -320,7 +345,8 @@ async function loadMatches(me) {
   reqs = rq.data;
   people = {};
   pr.data.forEach(function (p) { people[p.id] = p; });
-  renderMatches(me, pr.data.filter(function (p) { return !reportedIds[p.id]; }));
+  lastAll = pr.data.filter(function (p) { return !reportedIds[p.id]; });
+  renderMatches(me, lastAll);
   renderRequests();
 }
 
@@ -359,6 +385,47 @@ function makeRequestForm(parent, p) {
   form.appendChild(out);
   wrap.appendChild(form);
   parent.appendChild(wrap);
+}
+
+function setAvatar(el, url, name) {
+  el.textContent = "";
+  if (url) {
+    var i = document.createElement("img");
+    i.src = url; i.alt = ""; i.loading = "lazy";
+    el.appendChild(i);
+  } else {
+    el.textContent = ((name || "?").trim()[0] || "?").toUpperCase();
+  }
+}
+function personHead(parent, p, title) {
+  var h = document.createElement("div");
+  h.className = "phead";
+  var a = document.createElement("span");
+  a.className = "avatar";
+  a.setAttribute("aria-hidden", "true");
+  setAvatar(a, p && p.avatar_url, p && p.name);
+  var t = document.createElement("div");
+  line(t, title || (p && p.name) || "Member", "h3");
+  if (p && p.city) line(t, p.city);
+  h.appendChild(a);
+  h.appendChild(t);
+  parent.appendChild(h);
+}
+function fillCities(found) {
+  var sel = $("fCity"), cur = sel.value, seen = {};
+  sel.textContent = "";
+  var all = document.createElement("option");
+  all.value = ""; all.textContent = "All cities";
+  sel.appendChild(all);
+  found.forEach(function (m) {
+    var c = (m.p.city || "").trim(), k = c.toLowerCase();
+    if (!c || seen[k]) return;
+    seen[k] = 1;
+    var o = document.createElement("option");
+    o.value = k; o.textContent = c;
+    sel.appendChild(o);
+  });
+  sel.value = cur;
 }
 
 function makeReportForm(parent, userId) {
@@ -410,16 +477,28 @@ function renderMatches(me, all) {
     if (iTeachThem || theyTeachMe) found.push({ p: p, both: iTeachThem && theyTeachMe, iTeachThem: iTeachThem });
   });
   found.sort(function (a, b) { return (b.both ? 1 : 0) - (a.both ? 1 : 0); });
-  if (!found.length) {
+  var total = found.length;
+  fillCities(found);
+  var fq = $("fSearch").value.trim().toLowerCase(), fc = $("fCity").value, fb = $("fBoth").checked;
+  found = found.filter(function (m) {
+    if (fc && (m.p.city || "").trim().toLowerCase() !== fc) return false;
+    if (fb && !m.both) return false;
+    return !fq || [m.p.name, m.p.can_teach, m.p.wants_to_learn].join(" ").toLowerCase().indexOf(fq) > -1;
+  });
+  if (!total) {
     $("matchSub").textContent = "No matches yet. Invite a friend to join, or try other skill words.";
+    return;
+  }
+  if (!found.length) {
+    $("matchSub").textContent = "No one matches these filters.";
     return;
   }
   $("matchSub").textContent = found.length + (found.length === 1 ? " person fits" : " people fit") + " your skills.";
   found.forEach(function (m) {
     var d = document.createElement("div");
     d.className = "person";
-    line(d, m.p.name || "Member", "h3");
-    if (m.p.city) line(d, m.p.city);
+    personHead(d, m.p);
+    if (m.p.bio) line(d, m.p.bio);
     var tag = line(d, m.both ? "Perfect swap" : (m.iTeachThem ? "You can teach them" : "They can teach you"), "span");
     tag.className = m.both ? "tag" : "tag soft";
     line(d, "Teaches: " + (m.p.can_teach || "-"));
@@ -454,7 +533,7 @@ function renderRequests() {
     var otherId = incoming ? q.from_id : q.to_id;
     var d = document.createElement("div");
     d.className = "person";
-    line(d, (incoming ? "From " : "To ") + nameOf(otherId), "h3");
+    personHead(d, people[otherId], (incoming ? "From " : "To ") + nameOf(otherId));
     if (q.message) line(d, "Message: " + q.message);
     if (q.proposed_time) line(d, "Suggested time: " + q.proposed_time);
     if (q.status === "pending" && incoming) {
@@ -507,7 +586,8 @@ $("profileForm").addEventListener("submit", async function (e) {
     name: $("name").value.trim(),
     city: $("city").value.trim(),
     can_teach: $("teach").value.trim(),
-    wants_to_learn: $("learn").value.trim()
+    wants_to_learn: $("learn").value.trim(),
+    bio: $("bio").value.trim()
   });
   $("saveBtn").disabled = false;
   if (r.error) say($("profMsg"), "Could not save. " + r.error.message, "err");
@@ -523,6 +603,36 @@ $("agreeBtn").addEventListener("click", async function () {
   var r = await sb.from("terms_accepted").insert({ user_id: currentUser.id });
   if (r.error && r.error.code !== "23505") { say($("termsMsg"), "Could not save. " + r.error.message, "err"); return; }
   show(currentUser);
+});
+
+["fSearch", "fCity", "fBoth"].forEach(function (id) {
+  $(id).addEventListener("input", function () { if (lastAll) renderMatches(lastMe, lastAll); });
+});
+
+$("photoBtn").addEventListener("click", function () { $("photoFile").click(); });
+$("photoFile").addEventListener("change", async function () {
+  var inp = this, f = inp.files[0], m = $("photoMsg");
+  if (!f) return;
+  if (!/^image\//.test(f.type)) { say(m, "Please choose an image file.", "err"); return; }
+  say(m, "Uploading…");
+  try {
+    var bmp = await createImageBitmap(f);
+    var side = Math.min(bmp.width, bmp.height), c = document.createElement("canvas");
+    c.width = c.height = 256;
+    c.getContext("2d").drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 256, 256);
+    var blob = await new Promise(function (res) { c.toBlob(res, "image/jpeg", 0.85); });
+    var path = currentUser.id + ".jpg";
+    var up = await sb.storage.from("avatars").upload(path, blob, { upsert: true, contentType: "image/jpeg" });
+    if (up.error) throw up.error;
+    avatarUrl = sb.storage.from("avatars").getPublicUrl(path).data.publicUrl + "?v=" + Date.now();
+    var r = await sb.from("profiles").upsert({ id: currentUser.id, avatar_url: avatarUrl });
+    if (r.error) throw r.error;
+    setAvatar($("avatarBox"), avatarUrl, $("name").value);
+    say(m, "Photo saved.", "ok");
+  } catch (e) {
+    say(m, "Could not upload. " + (e.message || ""), "err");
+  }
+  inp.value = "";
 });
 
 $("logout").addEventListener("click", async function () { await sb.auth.signOut(); });
