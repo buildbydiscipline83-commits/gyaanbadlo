@@ -72,6 +72,16 @@
     "Log out": "लॉग आउट",
     "Please wait…": "कृपया रुकें…",
     "Back to app": "ऐप पर वापस",
+    "Your streak and challenges": "आपकी स्ट्रीक और चुनौतियाँ",
+    "This week: do a swap or write a journal entry": "इस हफ़्ते: एक स्वैप करें या डायरी में एंट्री लिखें",
+    "Complete 1 swap": "1 स्वैप पूरा करें",
+    "Complete 3 swaps": "3 स्वैप पूरे करें",
+    "Write 3 journal entries": "डायरी में 3 एंट्री लिखें",
+    "Rate 3 swaps": "3 स्वैप को रेट करें",
+    "Reach a 4-week streak": "4 हफ़्ते की स्ट्रीक बनाएँ",
+    "Invite 3 friends": "3 दोस्तों को बुलाएँ",
+    "Add a photo, a bio and your free times": "फ़ोटो, परिचय और खाली समय जोड़ें",
+    "Done": "पूरा",
     "Community": "समुदाय",
     "Share your skill card": "अपना हुनर कार्ड शेयर करें",
     "A picture you can post on WhatsApp or Instagram.": "एक तस्वीर जिसे आप WhatsApp या Instagram पर डाल सकते हैं।",
@@ -282,6 +292,7 @@
     [/^I learned: (.*)$/, function (m) { return "मैंने सीखा: " + m[1]; }],
     [/^I taught: (.*)$/, function (m) { return "मैंने सिखाया: " + m[1]; }],
     [/^(\d+) entr(?:y|ies)$/, function (m) { return m[1] + " एंट्री"; }],
+    [/^· (\d+)-week streak$/, function (m) { return "· " + m[1] + " हफ़्ते की स्ट्रीक"; }],
     [/^· (.+ · .+)$/, function (m) { return "· " + m[1].split(" · ").map(function (x) { return HI[x] || x; }).join(" · "); }],
     [/^Friends who joined with your link: (\d+)\. Invite 3 to earn the Community builder badge\.$/, function (m) { return "आपके लिंक से जुड़े दोस्त: " + m[1] + "। समुदाय निर्माता बैज के लिए 3 दोस्तों को बुलाएँ।"; }],
     [/^You are a Community builder! Friends who joined: (\d+)$/, function (m) { return "आप समुदाय निर्माता हैं! जुड़े दोस्त: " + m[1]; }],
@@ -290,20 +301,51 @@
     [/^To (.+)$/, function (m) { return m[1] + " को"; }]
   ];
 
+  var MR = {
+    "How it works": "हे कसे काम करते", "Log in": "लॉग इन", "Sign up free": "मोफत नोंदणी करा",
+    "Teach one skill. Learn another.": "एक कौशल्य शिकवा. दुसरे शिका.",
+    "Free to join. Takes about two minutes.": "सामील होणे मोफत. सुमारे दोन मिनिटे लागतात.",
+    "Add your skills": "तुमची कौशल्ये जोडा", "Get matched": "जोडी मिळवा", "Request and swap": "विनंती करा आणि अदलाबदल करा",
+    "Create your GyaanBadlo account": "तुमचे ज्ञानबदलो खाते तयार करा", "Log in to GyaanBadlo": "ज्ञानबदलो मध्ये लॉग इन करा",
+    "Email": "ईमेल", "Sign up": "नोंदणी करा", "Already have an account?": "आधीच खाते आहे?", "New here?": "नवीन आहात?",
+    "Forgot password?": "पासवर्ड विसरलात?", "Log out": "लॉग आउट", "Tell us about you": "तुमच्याबद्दल सांगा",
+    "Your name": "तुमचे नाव", "City": "शहर", "What can you teach?": "तुम्ही काय शिकवू शकता?",
+    "What do you want to learn?": "तुम्हाला काय शिकायचे आहे?", "Save profile": "प्रोफाइल सेव्ह करा",
+    "Your matches": "तुमच्या जोड्या", "Swap requests": "अदलाबदल विनंत्या", "Explore": "शोधा", "Journal": "डायरी",
+    "Community": "समुदाय", "Request swap": "अदलाबदलीची विनंती", "Accept": "स्वीकारा", "Decline": "नकार द्या",
+    "Open chat": "चॅट उघडा", "Send": "पाठवा", "Report": "तक्रार करा", "Feedback": "अभिप्राय", "Send feedback": "अभिप्राय पाठवा"
+  };
+  var BN = {
+    "How it works": "এটি কীভাবে কাজ করে", "Log in": "লগ ইন", "Sign up free": "বিনামূল্যে যোগ দিন",
+    "Teach one skill. Learn another.": "একটি দক্ষতা শেখান। আরেকটি শিখুন।",
+    "Free to join. Takes about two minutes.": "যোগ দেওয়া বিনামূল্যে। প্রায় দুই মিনিট লাগে।",
+    "Add your skills": "আপনার দক্ষতা যোগ করুন", "Get matched": "মিল খুঁজে নিন", "Request and swap": "অনুরোধ করুন ও বিনিময় করুন",
+    "Create your GyaanBadlo account": "আপনার জ্ঞানবদলো অ্যাকাউন্ট তৈরি করুন", "Log in to GyaanBadlo": "জ্ঞানবদলোতে লগ ইন করুন",
+    "Email": "ইমেল", "Sign up": "সাইন আপ", "Already have an account?": "আগেই অ্যাকাউন্ট আছে?", "New here?": "নতুন?",
+    "Forgot password?": "পাসওয়ার্ড ভুলে গেছেন?", "Log out": "লগ আউট", "Tell us about you": "আপনার সম্পর্কে বলুন",
+    "Your name": "আপনার নাম", "City": "শহর", "What can you teach?": "আপনি কী শেখাতে পারেন?",
+    "What do you want to learn?": "আপনি কী শিখতে চান?", "Save profile": "প্রোফাইল সেভ করুন",
+    "Your matches": "আপনার মিল", "Swap requests": "বিনিময়ের অনুরোধ", "Explore": "খুঁজুন", "Journal": "ডায়েরি",
+    "Community": "কমিউনিটি", "Request swap": "বিনিময়ের অনুরোধ", "Accept": "গ্রহণ করুন", "Decline": "প্রত্যাখ্যান করুন",
+    "Open chat": "চ্যাট খুলুন", "Send": "পাঠান", "Report": "রিপোর্ট", "Feedback": "ফিডব্যাক", "Send feedback": "ফিডব্যাক পাঠান"
+  };
+  var LANGS = { hi: HI, mr: MR, bn: BN };
   var lang = "en";
-  try { lang = localStorage.getItem("lang") || ((navigator.language || "").slice(0, 2) === "hi" ? "hi" : "en"); } catch (e) {}
+  try { var sv = localStorage.getItem("lang") || (navigator.language || "").slice(0, 2); lang = LANGS[sv] ? sv : "en"; } catch (e) {}
   var origText = new WeakMap(), origAttr = new WeakMap(), ATTRS = ["placeholder", "aria-label"];
 
   function tr(s) {
     var k = s.replace(/\s+/g, " ").trim();
     if (!k) return null;
-    if (HI[k]) return HI[k];
+    var D = LANGS[lang];
+    if (D && D[k]) return D[k];
+    if (lang !== "hi") return null;
     for (var i = 0; i < PAT.length; i++) { var m = PAT[i][0].exec(k); if (m) return PAT[i][1](m); }
     return null;
   }
   function doText(n) {
     if (!origText.has(n)) origText.set(n, n.nodeValue);
-    var o = origText.get(n), t = lang === "hi" ? tr(o) : null;
+    var o = origText.get(n), t = lang !== "en" ? tr(o) : null;
     n.nodeValue = t || o;
   }
   function doEl(el) {
@@ -311,7 +353,7 @@
     ATTRS.forEach(function (a) {
       if (!el.hasAttribute(a)) return;
       if (!(a in rec)) rec[a] = el.getAttribute(a);
-      var t = lang === "hi" ? tr(rec[a]) : null;
+      var t = lang !== "en" ? tr(rec[a]) : null;
       el.setAttribute(a, t || rec[a]);
     });
     origAttr.set(el, rec);
@@ -338,8 +380,7 @@
     document.documentElement.lang = lang;
     apply(document.body);
     setTitle();
-    btn.textContent = lang === "hi" ? "English" : "हिन्दी";
-    btn.setAttribute("aria-label", lang === "hi" ? "Switch to English" : "हिन्दी में बदलें");
+    btn.value = lang;
     watch();
   }
   function watch() {
@@ -350,9 +391,15 @@
   css.textContent = ".langbtn{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font:500 15px 'Hind',system-ui,sans-serif;cursor:pointer}.langbtn:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}";
   document.head.appendChild(css);
 
-  btn = document.createElement("button");
-  btn.type = "button";
+  btn = document.createElement("select");
   btn.className = "langbtn";
+  btn.setAttribute("aria-label", "Language");
+  [["en", "English"], ["hi", "हिन्दी"], ["mr", "मराठी"], ["bn", "বাংলা"]].forEach(function (o) {
+    var op = document.createElement("option");
+    op.value = o[0];
+    op.textContent = o[1];
+    btn.appendChild(op);
+  });
   var bar = document.querySelector("nav") || document.querySelector("header");
   if (bar) bar.insertBefore(btn, bar.lastElementChild);
   else { btn.style.cssText = "position:fixed;top:12px;right:12px;z-index:60"; document.body.appendChild(btn); }
@@ -360,14 +407,14 @@
   obs = new MutationObserver(function (muts) {
     obs.disconnect();
     muts.forEach(function (m) {
-      if (m.type === "characterData") { origText.set(m.target, m.target.nodeValue); if (lang === "hi") doText(m.target); }
+      if (m.type === "characterData") { origText.set(m.target, m.target.nodeValue); if (lang !== "en") doText(m.target); }
       else m.addedNodes.forEach(function (n) { if (n.nodeType === 3 || n.nodeType === 1) apply(n); });
     });
     watch();
   });
 
-  btn.addEventListener("click", function () {
-    lang = lang === "hi" ? "en" : "hi";
+  btn.addEventListener("change", function () {
+    lang = btn.value;
     try { localStorage.setItem("lang", lang); } catch (e) {}
     run();
   });

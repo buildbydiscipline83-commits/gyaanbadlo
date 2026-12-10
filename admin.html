@@ -41,6 +41,10 @@ h1{font-size:30px;color:var(--indigo);margin-bottom:4px}
 .card p.main{color:var(--ink);white-space:pre-wrap}
 .small{font-size:14px !important}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.tile b{display:block;font:700 28px "Baloo 2",sans-serif;color:var(--indigo)}
+.tile span{color:var(--muted);font-size:14px}
 .msg{font-weight:500}
 .msg.err{color:var(--err)}
 [hidden]{display:none !important}
@@ -72,7 +76,7 @@ var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 var $ = function (id) { return document.getElementById(id); };
 
 var reports = [], people = {}, suspended = {}, counts = {}, filter = "open";
-var feedback = [], fbError = "", view = "reports";
+var feedback = [], fbError = "", view = "reports", stats = null, statsError = "";
 
 function say(text, isErr) {
   $("status").hidden = false;
@@ -135,6 +139,9 @@ async function load() {
   var fb = await sb.from("feedback").select("*").order("created_at", { ascending: false }).limit(200);
   fbError = fb.error ? fb.error.message : "";
   feedback = fb.error ? [] : fb.data;
+  var st = await sb.rpc("admin_stats");
+  stats = st.error ? null : st.data;
+  statsError = st.error ? st.error.message : "";
   reports = rr.data;
   people = {};
   pr.data.forEach(function (p) { people[p.id] = p; });
@@ -150,6 +157,58 @@ function renderTabs() {
   t.textContent = "";
   btn(t, "Reports", view === "reports" ? "on" : "ghost", async function () { view = "reports"; render(); });
   btn(t, "Feedback (" + feedback.length + ")", view === "feedback" ? "on" : "ghost", async function () { view = "feedback"; render(); });
+  btn(t, "Numbers", view === "numbers" ? "on" : "ghost", async function () { view = "numbers"; render(); });
+}
+
+function topCard(title, rows) {
+  var c = document.createElement("div");
+  c.className = "card";
+  var h = document.createElement("h3");
+  h.textContent = title;
+  c.appendChild(h);
+  if (!rows.length) line(c, "Nothing yet.");
+  rows.forEach(function (r) { line(c, r[0] + ": " + r[1]); });
+  return c;
+}
+function renderNumbers() {
+  $("title").textContent = "Numbers";
+  $("summary").textContent = stats ? "Live totals for your site." : "";
+  $("filters").textContent = "";
+  var list = $("list");
+  list.textContent = "";
+  if (!stats) {
+    var e = document.createElement("div");
+    e.className = "card";
+    line(e, "Could not load numbers. " + statsError);
+    list.appendChild(e);
+    return;
+  }
+  var tiles = [["Members", stats.members], ["New this week", stats.members_7d], ["Profiles complete", stats.complete],
+    ["Swap requests", stats.requests], ["Requests this week", stats.requests_7d], ["Accepted swaps", stats.accepted],
+    ["Chat messages this week", stats.messages_7d], ["Reviews", stats.reviews + (stats.avg_stars ? " (avg " + stats.avg_stars + ")" : "")],
+    ["Journal entries", stats.journal], ["Open wishes", stats.wishes_open], ["Open reports", stats.reports_open],
+    ["Suspended people", stats.suspended], ["Feedback messages", stats.feedback]];
+  var grid = document.createElement("div");
+  grid.className = "grid";
+  tiles.forEach(function (x) {
+    var t = document.createElement("div"), b = document.createElement("b"), s = document.createElement("span");
+    t.className = "tile";
+    b.textContent = x[1];
+    s.textContent = x[0];
+    t.appendChild(b);
+    t.appendChild(s);
+    grid.appendChild(t);
+  });
+  list.appendChild(grid);
+  var taught = {};
+  stats.taught.forEach(function (r) { taught[r.skill] = r.n; });
+  var gaps = stats.wanted.map(function (r) { return [r.skill, r.n - (taught[r.skill] || 0), r.n]; })
+    .filter(function (r) { return r[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 8)
+    .map(function (r) { return [r[0], r[2] + " want it, " + (r[2] - r[1]) + " teach it"]; });
+  list.appendChild(topCard("Wanted but few teach (find teachers for these)", gaps));
+  list.appendChild(topCard("Most wanted skills", stats.wanted.map(function (r) { return [r.skill, r.n]; })));
+  list.appendChild(topCard("Most taught skills", stats.taught.map(function (r) { return [r.skill, r.n]; })));
+  list.appendChild(topCard("Top cities", stats.cities.map(function (r) { return [r.city, r.n]; })));
 }
 
 function renderFeedback() {
@@ -187,6 +246,7 @@ function renderFeedback() {
 function render() {
   renderTabs();
   if (view === "feedback") { renderFeedback(); return; }
+  if (view === "numbers") { renderNumbers(); return; }
   $("title").textContent = "Reports";
   var open = reports.filter(function (r) { return r.status === "open"; }).length;
   var handled = reports.length - open;

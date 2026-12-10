@@ -149,7 +149,7 @@ fieldset.slots legend{font-weight:500;font-size:16px;padding:0 6px}
   <div class="dashbar" id="dashBar" hidden>
     <span class="avatar" id="barAvatar" aria-hidden="true"></span>
     <div class="grow"><b id="barName"></b>
-      <div class="level"><span>Gyaan level</span>: <b id="lvName"></b> · <span id="lvSwaps"></span> <b id="lvBadge"></b></div>
+      <div class="level"><span>Gyaan level</span>: <b id="lvName"></b> · <span id="lvSwaps"></span> <span id="lvStreak"></span> <b id="lvBadge"></b></div>
       <div class="bar"><i id="lvBar"></i></div></div>
     <button type="button" class="btn ghost" id="editBtn">Edit profile</button>
     <button type="button" class="btn ghost" id="pwBtn">Change password</button>
@@ -260,6 +260,8 @@ fieldset.slots legend{font-weight:500;font-size:16px;padding:0 6px}
 
     <div class="card matches" id="communityView" hidden>
     <h2>Community</h2>
+    <h3 class="blk-h">Your streak and challenges</h3>
+    <div id="chList"></div>
     <h3 class="blk-h">Share your skill card</h3>
     <p class="sub">A picture you can post on WhatsApp or Instagram.</p>
     <canvas id="cardCanvas" width="1080" height="1350" style="width:100%;max-width:300px;border-radius:12px;border:1px solid var(--line)" role="img" aria-label="Your skill card"></canvas>
@@ -445,6 +447,8 @@ function renderDash() {
   if (mine.length >= 3 && avg >= 4.5) bd.push("Top rated");
   if (refCount >= 3) bd.push("Community builder");
   $("lvBadge").textContent = bd.length ? "· " + bd.join(" · ") : "";
+  var sk = streakInfo();
+  $("lvStreak").textContent = sk.streak ? "· " + sk.streak + "-week streak" : "";
   var pend = reqs.filter(function (q) { return q.status === "pending" && q.to_id === currentUser.id; }).length;
   pendingIn = pend;
   updateBadges();
@@ -1000,10 +1004,52 @@ function renderCommunity() {
   $("invWa").href = "https://wa.me/?text=" + encodeURIComponent(shareText());
   $("invSub").textContent = refCount >= 3 ? "You are a Community builder! Friends who joined: " + refCount
     : "Friends who joined with your link: " + refCount + ". Invite 3 to earn the Community builder badge.";
+  renderChallenges();
   drawCard();
   renderWishes();
 }
 function saveCanvas(cb) { $("cardCanvas").toBlob(cb); }
+
+function weekKey(d) {
+  var x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+  return x.getTime();
+}
+function streakInfo() {
+  var weeks = {};
+  reqs.forEach(function (q) { if (q.status === "accepted") weeks[weekKey(q.created_at)] = 1; });
+  journal.forEach(function (j) { weeks[weekKey(j.created_at)] = 1; });
+  var cur = weekKey(new Date()), t = cur, n = 0, p;
+  if (!weeks[cur]) { p = new Date(cur); p.setDate(p.getDate() - 7); t = weekKey(p); }
+  while (weeks[t]) { n++; p = new Date(t); p.setDate(p.getDate() - 7); t = weekKey(p); }
+  return { streak: n, thisWeek: !!weeks[cur] };
+}
+function renderChallenges() {
+  var box = $("chList");
+  box.textContent = "";
+  var swaps = reqs.filter(function (q) { return q.status === "accepted"; }).length, s = streakInfo();
+  var prof = (avatarUrl ? 1 : 0) + ($("bio").value.trim() ? 1 : 0) + (slots().length ? 1 : 0);
+  [["This week: do a swap or write a journal entry", s.thisWeek ? 1 : 0, 1], ["Complete 1 swap", swaps, 1], ["Complete 3 swaps", swaps, 3],
+   ["Write 3 journal entries", journal.length, 3], ["Rate 3 swaps", Object.keys(myReviews).length, 3], ["Reach a 4-week streak", s.streak, 4],
+   ["Invite 3 friends", refCount, 3], ["Add a photo, a bio and your free times", prof, 3]].forEach(function (c) {
+    var d = document.createElement("div");
+    d.className = "person";
+    line(d, c[0]);
+    if (c[1] >= c[2]) {
+      var t = document.createElement("span");
+      t.className = "tag";
+      t.textContent = "Done";
+      d.appendChild(t);
+    } else line(d, c[1] + " / " + c[2]).className = "status";
+    var b = document.createElement("div"), i = document.createElement("i");
+    b.className = "bar";
+    i.style.width = Math.min(100, c[1] / c[2] * 100) + "%";
+    b.appendChild(i);
+    d.appendChild(b);
+    box.appendChild(d);
+  });
+}
 
 function setAvatar(el, url, name) {
   el.textContent = "";
