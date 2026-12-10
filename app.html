@@ -112,6 +112,8 @@ fieldset.slots legend{font-weight:500;font-size:16px;padding:0 6px}
 @media (max-width:420px){.slotgrid{grid-template-columns:1fr}}
 .person p.common{color:var(--indigo);font-weight:500}
 #reqCount:not(:empty){display:inline-block;min-width:22px;padding:0 6px;border-radius:99px;background:var(--marigold);color:#1E1B3A;font-size:14px;font-weight:700;line-height:22px;text-align:center;margin-left:4px}
+#profileForm select{width:100%;padding:12px 14px;margin-top:4px;border:1px solid var(--line);border-radius:10px;font:400 17px "Hind",sans-serif;background:var(--paper);color:var(--ink)}
+.blk-h{font-size:20px;margin:22px 0 4px}
 .foot{margin-top:28px;padding-bottom:70px;color:var(--muted);font-size:15px}
 .foot a{color:var(--indigo)}
 .fb-circle{position:fixed;right:18px;bottom:22px;width:72px;height:72px;border-radius:50%;border:0;background:var(--btn);color:var(--btn-text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:500 12px "Hind",sans-serif;line-height:1.1;cursor:pointer;z-index:50;box-shadow:0 4px 14px rgba(30,27,58,.28)}
@@ -155,6 +157,7 @@ fieldset.slots legend{font-weight:500;font-size:16px;padding:0 6px}
   <div class="tabs" id="dashTabs" hidden>
     <button type="button" class="btn" id="tabMatches">Your matches</button>
     <button type="button" class="btn ghost" id="tabReqs">Swap requests <span id="reqCount"></span></button>
+    <button type="button" class="btn ghost" id="tabExplore">Explore</button>
   </div>
 
   <div class="authwrap" id="authView" hidden>
@@ -227,6 +230,8 @@ fieldset.slots legend{font-weight:500;font-size:16px;padding:0 6px}
       <div><label for="teach">What can you teach?</label><input id="teach" required placeholder="For example: Hindi, cricket basics"></div>
       <div><label for="learn">What do you want to learn?</label><input id="learn" required placeholder="For example: Excel, spoken English"></div>
       <div><label for="bio">Short bio (optional)</label><input id="bio" maxlength="300" placeholder="One or two lines about you"></div>
+      <div><label for="teachLevel">Your level in what you teach</label><select id="teachLevel"><option value="">Not set</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="expert">Expert</option></select></div>
+      <div><label for="learnLevel">Your level in what you want to learn</label><select id="learnLevel"><option value="">Not set</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="expert">Expert</option></select></div>
       <fieldset class="slots"><legend>When are you free? (optional)</legend><div class="slotgrid">
         <label class="chk"><input type="checkbox" name="slot" value="wd_m"> Weekday mornings</label>
         <label class="chk"><input type="checkbox" name="slot" value="wd_a"> Weekday afternoons</label>
@@ -249,6 +254,20 @@ fieldset.slots legend{font-weight:500;font-size:16px;padding:0 6px}
       <label class="chk"><input type="checkbox" id="fBoth"> Perfect swaps only</label>
     </div>
     <div id="matchList"></div>
+  </div>
+
+    <div class="card matches" id="exploreView" hidden>
+    <h2>Explore members</h2>
+    <p class="sub" id="exSub">Browse everyone, even without a perfect match.</p>
+    <div class="filterbar">
+      <input id="xSearch" type="search" placeholder="Search by name or skill" aria-label="Search members">
+      <select id="xCity" aria-label="Filter by city"><option value="">All cities</option></select>
+      <select id="xLevel" aria-label="Filter by teaching level"><option value="">Any teaching level</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="expert">Expert</option></select>
+      <label class="chk"><input type="checkbox" id="xFav"> Saved only</label>
+    </div>
+    <div id="exList"></div>
+    <h3 class="blk-h" id="blkH" hidden>Blocked people</h3>
+    <div id="blkList"></div>
   </div>
 
   <div class="card matches" id="reqView" hidden>
@@ -289,7 +308,7 @@ async function show(user) {
   currentUser = user;
   $("authView").hidden = !!user;
   $("logout").hidden = !user;
-  ["profileView", "matchView", "reqView", "termsView", "suspView", "recView", "dashBar", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
+  ["profileView", "matchView", "reqView", "exploreView", "termsView", "suspView", "recView", "dashBar", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
   if (!user) { setStage("auth"); return; }
   $("who").textContent = "Logged in as " + user.email;
   var sp = await sb.from("suspended").select("reason").eq("user_id", user.id).maybeSingle();
@@ -326,8 +345,10 @@ function setStage(st) {
 function setTab(t) {
   $("matchView").hidden = t !== "matches";
   $("reqView").hidden = t !== "requests";
+  $("exploreView").hidden = t !== "explore";
   $("tabMatches").className = "btn" + (t === "matches" ? "" : " ghost");
   $("tabReqs").className = "btn" + (t === "requests" ? "" : " ghost");
+  $("tabExplore").className = "btn" + (t === "explore" ? "" : " ghost");
 }
 function setComplete(done, p) {
   $("profileView").hidden = done;
@@ -342,6 +363,7 @@ function setComplete(done, p) {
   } else {
     $("matchView").hidden = true;
     $("reqView").hidden = true;
+    $("exploreView").hidden = true;
   }
   setStage(done ? "dashboard" : "profile");
 }
@@ -349,7 +371,7 @@ function editProfileMode() {
   $("profileView").hidden = false;
   $("profileForm").hidden = false;
   $("profileSummary").hidden = true;
-  ["dashBar", "dashTabs", "matchView", "reqView"].forEach(function (id) { $(id).hidden = true; });
+  ["dashBar", "dashTabs", "matchView", "reqView", "exploreView"].forEach(function (id) { $(id).hidden = true; });
   setStage("profile");
 }
 var pendingIn = 0, unread = {};
@@ -388,7 +410,7 @@ function renderDash() {
   updateBadges();
 }
 function showRecovery(canCancel) {
-  ["authView", "profileView", "matchView", "reqView", "termsView", "suspView", "dashBar", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
+  ["authView", "profileView", "matchView", "reqView", "exploreView", "termsView", "suspView", "dashBar", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
   $("recView").hidden = false;
   $("recCancel").hidden = !canCancel;
   setStage("gate");
@@ -403,6 +425,8 @@ async function loadProfile() {
     $("teach").value = r.data.can_teach || "";
     $("learn").value = r.data.wants_to_learn || "";
     $("bio").value = r.data.bio || "";
+    $("teachLevel").value = r.data.teach_level || "";
+    $("learnLevel").value = r.data.learn_level || "";
     document.querySelectorAll("input[name=slot]").forEach(function (c) { c.checked = (r.data.availability || []).indexOf(c.value) > -1; });
     avatarUrl = r.data.avatar_url || "";
     setAvatar($("avatarBox"), avatarUrl, r.data.name);
@@ -515,6 +539,13 @@ async function loadMatches(me) {
   var rp = await sb.from("reports").select("reported_id").eq("reporter_id", currentUser.id);
   reportedIds = {};
   if (!rp.error) rp.data.forEach(function (x) { reportedIds[x.reported_id] = true; });
+  var fv = await sb.from("favorites").select("fav_id");
+  favIds = {};
+  if (!fv.error) fv.data.forEach(function (x) { favIds[x.fav_id] = true; });
+  var bl = await sb.from("blocks").select("blocked_id,blocked_name");
+  blocks = bl.error ? [] : bl.data;
+  blockedIds = {};
+  blocks.forEach(function (x) { blockedIds[x.blocked_id] = true; });
   var rq = await sb.from("requests").select("*").order("created_at", { ascending: false });
   if (rq.error) { $("reqSub").textContent = "Could not load requests. " + rq.error.message; return; }
   reqs = rq.data;
@@ -530,6 +561,7 @@ async function loadMatches(me) {
   lastAll = pr.data.filter(function (p) { return !reportedIds[p.id]; });
   renderMatches(me, lastAll);
   renderRequests();
+  renderExplore();
   renderDash();
 }
 
@@ -584,6 +616,110 @@ function slots() {
 function slotNames(a) { return a.map(function (x) { return SLOTNAMES[x]; }).join(", "); }
 function commonSlots(me, p) {
   return (me.availability || []).filter(function (x) { return (p.availability || []).indexOf(x) > -1; });
+}
+
+var LEVELNAME = { beginner: "Beginner", intermediate: "Intermediate", expert: "Expert" };
+var favIds = {}, blockedIds = {}, blocks = [];
+function tagSpan(row, t) {
+  var s = document.createElement("span");
+  s.className = "tag soft";
+  s.textContent = t;
+  row.appendChild(s);
+}
+function levelTags(d, p) {
+  var row = document.createElement("div");
+  if (p.teach_level) tagSpan(row, LEVELNAME[p.teach_level] + " teacher");
+  if (p.learn_level) tagSpan(row, LEVELNAME[p.learn_level] + " learner");
+  if (row.children.length) d.appendChild(row);
+}
+function personTools(d, p) {
+  var row = document.createElement("div");
+  row.className = "actions";
+  var saved = !!favIds[p.id];
+  var fav = addButton(row, saved ? "★ Saved" : "☆ Save", "ghost", async function () {
+    fav.disabled = true;
+    var r = saved
+      ? await sb.from("favorites").delete().eq("user_id", currentUser.id).eq("fav_id", p.id)
+      : await sb.from("favorites").insert({ user_id: currentUser.id, fav_id: p.id });
+    if (r.error) { fav.disabled = false; return; }
+    loadMatches(lastMe);
+  });
+  addButton(row, "Block", "ghost", async function () {
+    if (!confirm("Block " + (p.name || "this person") + "? You will no longer see each other.")) return;
+    var r = await sb.from("blocks").insert({ blocker_id: currentUser.id, blocked_id: p.id, blocked_name: p.name || "A member" });
+    if (r.error) { alert("Could not block. " + r.error.message); return; }
+    loadMatches(lastMe);
+  });
+  d.appendChild(row);
+}
+function fillCityMenu(sel, arr) {
+  var cur = sel.value, seen = {};
+  sel.textContent = "";
+  var all = document.createElement("option");
+  all.value = "";
+  all.textContent = "All cities";
+  sel.appendChild(all);
+  arr.forEach(function (p) {
+    var c = (p.city || "").trim(), k = c.toLowerCase();
+    if (!c || seen[k]) return;
+    seen[k] = 1;
+    var o = document.createElement("option");
+    o.value = k;
+    o.textContent = c;
+    sel.appendChild(o);
+  });
+  sel.value = cur;
+}
+function memberCard(p) {
+  var d = document.createElement("div");
+  d.className = "person";
+  personHead(d, p);
+  if (p.bio) line(d, p.bio);
+  levelTags(d, p);
+  var rs = reviewsBy[p.id];
+  if (rs && rs.length) {
+    var avg = rs.reduce(function (t, x) { return t + x.stars; }, 0) / rs.length;
+    line(d, "★ " + avg.toFixed(1) + " (" + rs.length + (rs.length === 1 ? " review)" : " reviews)")).className = "rating";
+  }
+  line(d, "Teaches: " + (p.can_teach || "-"));
+  line(d, "Wants to learn: " + (p.wants_to_learn || "-"));
+  if (p.availability && p.availability.length) line(d, "Free: " + slotNames(p.availability));
+  if (!activeWith(p.id)) makeRequestForm(d, p);
+  else line(d, "You already have a swap with this person. See Swap requests.").className = "status";
+  personTools(d, p);
+  makeReportForm(d, p.id);
+  return d;
+}
+function renderBlocked() {
+  var box = $("blkList");
+  box.textContent = "";
+  $("blkH").hidden = !blocks.length;
+  blocks.forEach(function (b) {
+    var row = document.createElement("div");
+    row.className = "person";
+    line(row, b.blocked_name || "A member", "h3");
+    addButton(row, "Unblock", "ghost", async function () {
+      var r = await sb.from("blocks").delete().eq("blocker_id", currentUser.id).eq("blocked_id", b.blocked_id);
+      if (!r.error) loadMatches(lastMe);
+    });
+    box.appendChild(row);
+  });
+}
+function renderExplore() {
+  var arr = (lastAll || []).filter(function (p) { return !blockedIds[p.id]; });
+  fillCityMenu($("xCity"), arr);
+  var q = $("xSearch").value.trim().toLowerCase(), c = $("xCity").value, lv = $("xLevel").value, fo = $("xFav").checked;
+  arr = arr.filter(function (p) {
+    if (c && (p.city || "").trim().toLowerCase() !== c) return false;
+    if (lv && p.teach_level !== lv) return false;
+    if (fo && !favIds[p.id]) return false;
+    return !q || [p.name, p.can_teach, p.wants_to_learn].join(" ").toLowerCase().indexOf(q) > -1;
+  });
+  $("exSub").textContent = arr.length ? arr.length + (arr.length === 1 ? " member" : " members") : "No members found.";
+  var list = $("exList");
+  list.textContent = "";
+  arr.forEach(function (p) { list.appendChild(memberCard(p)); });
+  renderBlocked();
 }
 
 function setAvatar(el, url, name) {
@@ -806,6 +942,7 @@ function renderMatches(me, all) {
     d.className = "person";
     personHead(d, m.p);
     if (m.p.bio) line(d, m.p.bio);
+    levelTags(d, m.p);
     var rs = reviewsBy[m.p.id];
     if (rs && rs.length) {
       var avg = rs.reduce(function (t, x) { return t + x.stars; }, 0) / rs.length;
@@ -826,6 +963,7 @@ function renderMatches(me, all) {
     else if (q.status === "accepted") line(d, "Swap accepted. See Swap requests below.").className = "status";
     else if (q.from_id === currentUser.id) line(d, "Request sent. Waiting for their reply.").className = "status";
     else line(d, "They sent you a request. See Swap requests below.").className = "status";
+    personTools(d, m.p);
     makeReportForm(d, m.p.id);
     list.appendChild(d);
   });
@@ -843,7 +981,7 @@ function renderRequests() {
   box.textContent = "";
   var mine = reqs.filter(function (q) {
     var other = q.to_id === currentUser.id ? q.from_id : q.to_id;
-    return !reportedIds[other] && (q.status !== "declined" || q.from_id === currentUser.id);
+    return !reportedIds[other] && !blockedIds[other] && (q.status !== "declined" || q.from_id === currentUser.id);
   });
   $("reqSub").textContent = mine.length ? "Reply to requests and open your video room here." : "No requests yet. Send one from your matches.";
   $("reqNote").hidden = !mine.some(function (q) { return q.status === "accepted"; });
@@ -877,6 +1015,7 @@ function renderRequests() {
     } else {
       line(d, "Declined", "span").className = "tag soft";
     }
+    personTools(d, people[otherId] || { id: otherId });
     makeReportForm(d, otherId);
     box.appendChild(d);
   });
@@ -909,7 +1048,9 @@ $("profileForm").addEventListener("submit", async function (e) {
     can_teach: $("teach").value.trim(),
     wants_to_learn: $("learn").value.trim(),
     bio: $("bio").value.trim(),
-    availability: slots()
+    availability: slots(),
+    teach_level: $("teachLevel").value || null,
+    learn_level: $("learnLevel").value || null
   });
   $("saveBtn").disabled = false;
   if (r.error) say($("profMsg"), "Could not save. " + r.error.message, "err");
@@ -961,6 +1102,8 @@ $("editProfile").addEventListener("click", editProfileMode);
 $("editBtn").addEventListener("click", editProfileMode);
 $("tabMatches").addEventListener("click", function () { setTab("matches"); });
 $("tabReqs").addEventListener("click", function () { setTab("requests"); });
+$("tabExplore").addEventListener("click", function () { setTab("explore"); });
+["xSearch", "xCity", "xLevel", "xFav"].forEach(function (id) { $(id).addEventListener("input", renderExplore); });
 $("pwBtn").addEventListener("click", function () { showRecovery(true); });
 $("recCancel").addEventListener("click", function () { $("recView").hidden = true; show(currentUser); });
 
