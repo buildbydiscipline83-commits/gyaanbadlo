@@ -159,6 +159,7 @@ fieldset.slots legend{font-weight:500;font-size:16px;padding:0 6px}
     <button type="button" class="btn ghost" id="tabReqs">Swap requests <span id="reqCount"></span></button>
     <button type="button" class="btn ghost" id="tabExplore">Explore</button>
     <button type="button" class="btn ghost" id="tabJournal">Journal</button>
+    <button type="button" class="btn ghost" id="tabCommunity">Community</button>
   </div>
 
   <div class="authwrap" id="authView" hidden>
@@ -257,7 +258,29 @@ fieldset.slots legend{font-weight:500;font-size:16px;padding:0 6px}
     <div id="matchList"></div>
   </div>
 
-    <div class="card matches" id="journalView" hidden>
+    <div class="card matches" id="communityView" hidden>
+    <h2>Community</h2>
+    <h3 class="blk-h">Share your skill card</h3>
+    <p class="sub">A picture you can post on WhatsApp or Instagram.</p>
+    <canvas id="cardCanvas" width="1080" height="1350" style="width:100%;max-width:300px;border-radius:12px;border:1px solid var(--line)" role="img" aria-label="Your skill card"></canvas>
+    <div class="actions"><button type="button" class="btn ghost" id="cardDl">Download card</button><button type="button" class="btn ghost" id="cardShare">Share</button></div>
+    <h3 class="blk-h">Invite friends</h3>
+    <p class="sub" id="invSub"></p>
+    <input id="invLink" readonly aria-label="Your invite link">
+    <div class="actions"><button type="button" class="btn ghost" id="invCopy">Copy link</button><a class="btn ghost" id="invWa" target="_blank" rel="noopener">Share on WhatsApp</a></div>
+    <p class="msg" id="comMsg" role="status"></p>
+    <h3 class="blk-h">Wish board</h3>
+    <p class="sub">Tell everyone what you want to learn. Someone may offer to teach you.</p>
+    <div class="reqform">
+      <input id="wSkill" maxlength="100" placeholder="I want to learn…" aria-label="Skill you want to learn">
+      <input id="wNote" maxlength="200" placeholder="Anything else? (optional)" aria-label="Note">
+      <button type="button" class="btn" id="wPost">Post wish</button>
+      <p class="msg" id="wMsg" role="status"></p>
+    </div>
+    <div id="wList"></div>
+  </div>
+
+  <div class="card matches" id="journalView" hidden>
     <h2>My learning journal</h2>
     <p class="sub" id="jSub"></p>
     <button type="button" class="btn ghost" id="certBtn" hidden>Download my certificate</button>
@@ -293,6 +316,10 @@ fieldset.slots legend{font-weight:500;font-size:16px;padding:0 6px}
 var SUPABASE_URL = "https://vtwaoostqduxtfudhqko.supabase.co";
 var SUPABASE_KEY = "sb_publishable_04PT28X67BJOERi8_Yipig_cbWBQgzN";
 var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+try {
+  var refM = /[?&]ref=([0-9a-fA-F-]{36})/.exec(location.search);
+  if (refM) localStorage.setItem("gb_ref", refM[1]);
+} catch (e) {}
 
 var $ = function (id) { return document.getElementById(id); };
 var mode = "signup";
@@ -317,7 +344,7 @@ async function show(user) {
   currentUser = user;
   $("authView").hidden = !!user;
   $("logout").hidden = !user;
-  ["profileView", "matchView", "reqView", "exploreView", "journalView", "termsView", "suspView", "recView", "dashBar", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
+  ["profileView", "matchView", "reqView", "exploreView", "journalView", "communityView", "termsView", "suspView", "recView", "dashBar", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
   if (!user) { setStage("auth"); return; }
   $("who").textContent = "Logged in as " + user.email;
   var sp = await sb.from("suspended").select("reason").eq("user_id", user.id).maybeSingle();
@@ -352,9 +379,9 @@ function setStage(st) {
   }
 }
 function setTab(t) {
-  var m = { matches: "matchView", requests: "reqView", explore: "exploreView", journal: "journalView" };
+  var m = { matches: "matchView", requests: "reqView", explore: "exploreView", journal: "journalView", community: "communityView" };
   Object.keys(m).forEach(function (k) { $(m[k]).hidden = t !== k; });
-  [["tabMatches", "matches"], ["tabReqs", "requests"], ["tabExplore", "explore"], ["tabJournal", "journal"]].forEach(function (x) {
+  [["tabMatches", "matches"], ["tabReqs", "requests"], ["tabExplore", "explore"], ["tabJournal", "journal"], ["tabCommunity", "community"]].forEach(function (x) {
     $(x[0]).className = "btn" + (t === x[1] ? "" : " ghost");
   });
 }
@@ -373,6 +400,7 @@ function setComplete(done, p) {
     $("reqView").hidden = true;
     $("exploreView").hidden = true;
     $("journalView").hidden = true;
+    $("communityView").hidden = true;
   }
   setStage(done ? "dashboard" : "profile");
 }
@@ -380,7 +408,7 @@ function editProfileMode() {
   $("profileView").hidden = false;
   $("profileForm").hidden = false;
   $("profileSummary").hidden = true;
-  ["dashBar", "dashTabs", "matchView", "reqView", "exploreView", "journalView"].forEach(function (id) { $(id).hidden = true; });
+  ["dashBar", "dashTabs", "matchView", "reqView", "exploreView", "journalView", "communityView"].forEach(function (id) { $(id).hidden = true; });
   setStage("profile");
 }
 var pendingIn = 0, unread = {};
@@ -413,13 +441,16 @@ function renderDash() {
   $("lvBar").style.width = (next ? Math.round((swaps - L[i][1]) / (next[1] - L[i][1]) * 100) : 100) + "%";
   var mine = reviewsBy[currentUser.id] || [];
   var avg = mine.length ? mine.reduce(function (t, x) { return t + x.stars; }, 0) / mine.length : 0;
-  $("lvBadge").textContent = mine.length >= 3 && avg >= 4.5 ? "· Top rated" : "";
+  var bd = [];
+  if (mine.length >= 3 && avg >= 4.5) bd.push("Top rated");
+  if (refCount >= 3) bd.push("Community builder");
+  $("lvBadge").textContent = bd.length ? "· " + bd.join(" · ") : "";
   var pend = reqs.filter(function (q) { return q.status === "pending" && q.to_id === currentUser.id; }).length;
   pendingIn = pend;
   updateBadges();
 }
 function showRecovery(canCancel) {
-  ["authView", "profileView", "matchView", "reqView", "exploreView", "journalView", "termsView", "suspView", "dashBar", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
+  ["authView", "profileView", "matchView", "reqView", "exploreView", "journalView", "communityView", "termsView", "suspView", "dashBar", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
   $("recView").hidden = false;
   $("recCancel").hidden = !canCancel;
   setStage("gate");
@@ -439,7 +470,14 @@ async function loadProfile() {
     document.querySelectorAll("input[name=slot]").forEach(function (c) { c.checked = (r.data.availability || []).indexOf(c.value) > -1; });
     avatarUrl = r.data.avatar_url || "";
     setAvatar($("avatarBox"), avatarUrl, r.data.name);
-    if (isComplete(r.data)) { setComplete(true, r.data); loadMatches(r.data); }
+    if (isComplete(r.data)) {
+      setComplete(true, r.data);
+      try {
+        var ref = localStorage.getItem("gb_ref");
+        if (ref) { await sb.rpc("claim_referral", { ref: ref }); localStorage.removeItem("gb_ref"); }
+      } catch (e) {}
+      loadMatches(r.data);
+    }
   }
 }
 
@@ -559,6 +597,10 @@ async function loadMatches(me) {
   journal = jr.error ? [] : jr.data;
   myJournal = {};
   journal.forEach(function (x) { myJournal[x.request_id] = true; });
+  var rf = await sb.from("referrals").select("referred_id").eq("referrer_id", currentUser.id);
+  refCount = rf.error ? 0 : rf.data.length;
+  var ws = await sb.from("wishes").select("*").eq("status", "open").order("created_at", { ascending: false }).limit(100);
+  wishes = ws.error ? [] : ws.data;
   var rq = await sb.from("requests").select("*").order("created_at", { ascending: false });
   if (rq.error) { $("reqSub").textContent = "Could not load requests. " + rq.error.message; return; }
   reqs = rq.data;
@@ -576,6 +618,7 @@ async function loadMatches(me) {
   renderRequests();
   renderExplore();
   renderJournal();
+  renderCommunity();
   renderDash();
 }
 
@@ -881,6 +924,86 @@ function downloadCert() {
     a.remove();
   });
 }
+
+var refCount = 0, wishes = [];
+function wrapText(g, text, x, y, maxW, lh, maxLines) {
+  var words = (text || "-").split(/\s+/), cur = "", n = 1;
+  for (var i = 0; i < words.length; i++) {
+    var t = cur ? cur + " " + words[i] : words[i];
+    if (g.measureText(t).width > maxW && cur) {
+      if (n >= maxLines) { g.fillText(cur + "…", x, y); return; }
+      g.fillText(cur, x, y); y += lh; cur = words[i]; n++;
+    } else cur = t;
+  }
+  g.fillText(cur, x, y);
+}
+async function drawCard() {
+  if (!lastMe || !currentUser) return;
+  try { await document.fonts.load("700 40px 'Baloo 2'"); await document.fonts.load("400 30px 'Hind'"); } catch (e) {}
+  var g = $("cardCanvas").getContext("2d");
+  g.fillStyle = "#2B2A6F"; g.fillRect(0, 0, 1080, 1350);
+  g.fillStyle = "#F5B82E"; g.beginPath(); g.arc(880, 210, 150, 0, 6.283); g.fill();
+  g.fillStyle = "#FFFFFF"; g.beginPath(); g.arc(980, 310, 100, 0, 6.283); g.fill();
+  g.textAlign = "left";
+  g.fillStyle = "#FFFFFF"; g.font = "700 56px 'Baloo 2', Georgia, serif"; g.fillText("GyaanBadlo", 80, 120);
+  g.font = "700 72px 'Baloo 2', Georgia, serif"; g.fillText("Hi, I’m " + ($("barName").textContent || "a member"), 80, 450, 920);
+  g.fillStyle = "#F5B82E"; g.font = "700 32px 'Hind', Georgia, serif"; g.fillText("I CAN TEACH", 80, 570);
+  g.fillStyle = "#FFFFFF"; g.font = "700 62px 'Baloo 2', Georgia, serif"; wrapText(g, lastMe.can_teach, 80, 650, 920, 74, 2);
+  g.fillStyle = "#F5B82E"; g.font = "700 32px 'Hind', Georgia, serif"; g.fillText("I WANT TO LEARN", 80, 880);
+  g.fillStyle = "#FFFFFF"; g.font = "700 62px 'Baloo 2', Georgia, serif"; wrapText(g, lastMe.wants_to_learn, 80, 960, 920, 74, 2);
+  g.fillStyle = "#D8D6F5"; g.font = "40px 'Hind', Georgia, serif"; g.fillText("Swap skills with me. It’s free.", 80, 1190);
+  g.fillStyle = "#F5B82E"; g.font = "700 46px 'Baloo 2', Georgia, serif"; g.fillText(location.host, 80, 1260);
+}
+function inviteLink() { return location.origin + "/app.html?ref=" + currentUser.id; }
+function shareText() { return "I’m swapping skills on GyaanBadlo, it’s free. Join me: " + inviteLink(); }
+
+function renderWishes() {
+  var box = $("wList");
+  box.textContent = "";
+  var mt = items((lastMe && lastMe.can_teach) || "");
+  var arr = wishes.filter(function (w) { return !reportedIds[w.user_id] && !blockedIds[w.user_id]; });
+  arr.sort(function (a, b) { return (overlap(mt, items(b.skill)) ? 1 : 0) - (overlap(mt, items(a.skill)) ? 1 : 0); });
+  if (!arr.length) { line(box, "No wishes yet. Be the first to post one."); return; }
+  arr.forEach(function (w) {
+    var mine = w.user_id === currentUser.id, d = document.createElement("div");
+    d.className = "person";
+    var p = people[w.user_id] || { id: w.user_id, name: w.user_name };
+    personHead(d, p, w.user_name || "A member");
+    line(d, "Wants to learn: " + w.skill);
+    if (w.note) line(d, w.note);
+    if (!mine && overlap(mt, items(w.skill))) {
+      var t = document.createElement("span");
+      t.className = "tag";
+      t.textContent = "You can teach this";
+      d.appendChild(t);
+    }
+    line(d, fmtDate(w.created_at)).className = "status";
+    if (mine) {
+      var row = document.createElement("div");
+      row.className = "actions";
+      addButton(row, "Close wish", "ghost", async function () {
+        var r = await sb.from("wishes").update({ status: "closed" }).eq("id", w.id);
+        if (!r.error) loadMatches(lastMe);
+      });
+      addButton(row, "Delete", "ghost", async function () {
+        var r = await sb.from("wishes").delete().eq("id", w.id);
+        if (!r.error) loadMatches(lastMe);
+      });
+      d.appendChild(row);
+    } else if (!activeWith(w.user_id)) makeRequestForm(d, p);
+    else line(d, "You already have a swap with this person. See Swap requests.").className = "status";
+    box.appendChild(d);
+  });
+}
+function renderCommunity() {
+  $("invLink").value = inviteLink();
+  $("invWa").href = "https://wa.me/?text=" + encodeURIComponent(shareText());
+  $("invSub").textContent = refCount >= 3 ? "You are a Community builder! Friends who joined: " + refCount
+    : "Friends who joined with your link: " + refCount + ". Invite 3 to earn the Community builder badge.";
+  drawCard();
+  renderWishes();
+}
+function saveCanvas(cb) { $("cardCanvas").toBlob(cb); }
 
 function setAvatar(el, url, name) {
   el.textContent = "";
@@ -1266,6 +1389,41 @@ $("tabMatches").addEventListener("click", function () { setTab("matches"); });
 $("tabReqs").addEventListener("click", function () { setTab("requests"); });
 $("tabExplore").addEventListener("click", function () { setTab("explore"); });
 $("tabJournal").addEventListener("click", function () { setTab("journal"); });
+$("tabCommunity").addEventListener("click", function () { setTab("community"); });
+$("cardDl").addEventListener("click", function () {
+  saveCanvas(function (b) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(b);
+    a.download = "gyaanbadlo-skill-card.png";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+});
+$("cardShare").addEventListener("click", function () {
+  saveCanvas(function (b) {
+    var f = new File([b], "gyaanbadlo-skill-card.png", { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: shareText() }).catch(function () {});
+    else window.open("https://wa.me/?text=" + encodeURIComponent(shareText()), "_blank", "noopener");
+  });
+});
+$("invCopy").addEventListener("click", async function () {
+  try { await navigator.clipboard.writeText(inviteLink()); say($("comMsg"), "Link copied.", "ok"); }
+  catch (e) { $("invLink").select(); say($("comMsg"), "Press Ctrl+C to copy the link.", "ok"); }
+});
+$("wPost").addEventListener("click", async function () {
+  var sk = $("wSkill").value.trim();
+  if (sk.length < 2) { say($("wMsg"), "Write the skill you want to learn.", "err"); return; }
+  $("wPost").disabled = true;
+  say($("wMsg"), "Posting…");
+  var r = await sb.from("wishes").insert({ user_id: currentUser.id, skill: sk, note: $("wNote").value.trim() || null });
+  $("wPost").disabled = false;
+  if (r.error) { say($("wMsg"), r.error.message, "err"); return; }
+  $("wSkill").value = "";
+  $("wNote").value = "";
+  say($("wMsg"), "Wish posted.", "ok");
+  loadMatches(lastMe);
+});
 $("certBtn").addEventListener("click", downloadCert);
 ["xSearch", "xCity", "xLevel", "xFav"].forEach(function (id) { $(id).addEventListener("input", renderExplore); });
 $("pwBtn").addEventListener("click", function () { showRecovery(true); });
