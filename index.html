@@ -112,6 +112,10 @@ details p{margin:10px 0 0;color:var(--muted)}
 .fb-msg.err{color:var(--fb-err)}
 .fb-msg.ok{color:var(--fb-ok)}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2B2A6F">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 </head>
 <body>
 <div class="wrap">
@@ -340,6 +344,7 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   });
 })();
 </script>
+<script src="pwa.js"></script>
 <script src="footer.js"></script>
 <script src="lang.js"></script>
 </body>
