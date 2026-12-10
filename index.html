@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light only">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GyaanBadlo – Teach one skill, learn another</title>
 <meta name="description" content="GyaanBadlo matches you with someone who teaches what you want to learn, and learns what you teach. Free video swaps, no money needed.">
@@ -9,18 +10,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Hind:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{
+:root{color-scheme:light;
   --paper:#FBF8F1; --ink:#1E1B3A; --muted:#5B5873; --indigo:#2B2A6F; --marigold:#F5B82E;
   --card:#FFFFFF; --line:#E4DFD0; --bubble-a:#2B2A6F; --bubble-a-text:#FFFFFF;
   --bubble-b:#F5B82E; --bubble-b-text:#1E1B3A; --btn:#2B2A6F; --btn-text:#FFFFFF;
 }
-@media (prefers-color-scheme: dark){
-  :root{
-    --paper:#15142B; --ink:#F3F0E6; --muted:#B4B1C8; --indigo:#B9B6FF; --marigold:#F5B82E;
-    --card:#1F1E3B; --line:#34325A; --bubble-a:#4A48B8; --bubble-a-text:#FFFFFF;
-    --bubble-b:#F5B82E; --bubble-b-text:#1E1B3A; --btn:#F5B82E; --btn-text:#1E1B3A;
-  }
-}
+
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
@@ -105,7 +100,7 @@ details p{margin:10px 0 0;color:var(--muted)}
 .fb-circle:focus-visible,.fb-panel button:focus-visible,.fb-panel textarea:focus-visible,.fb-panel input:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
 .fb-panel{--fb-err:#B3261E;--fb-ok:#1B6B3A;position:fixed;right:18px;bottom:108px;width:min(340px,calc(100vw - 36px));max-height:calc(100vh - 130px);overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px;z-index:51;font-family:"Hind",system-ui,sans-serif;font-size:16px;line-height:1.5}
 .fb-panel[hidden]{display:none}
-@media (prefers-color-scheme: dark){.fb-panel{--fb-err:#FF8A80;--fb-ok:#7BE0A0}}
+
 .fb-head{display:flex;justify-content:space-between;align-items:center}
 .fb-head b{font-family:"Baloo 2","Hind",sans-serif;font-size:21px;font-weight:700}
 .fb-head button{background:none;border:0;color:var(--ink);font-size:26px;line-height:1;cursor:pointer;padding:0 4px}
