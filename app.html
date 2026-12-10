@@ -103,8 +103,8 @@ body[data-stage="profile"]{background:linear-gradient(180deg,rgba(245,184,46,.18
 .level b{color:var(--ink)}
 .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%;background:var(--marigold);width:0}
-.tabs{display:flex;gap:8px;margin-bottom:14px}
-.tabs button{flex:1}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tabs button{flex:1 1 auto}
 .tabs[hidden],.dashbar[hidden]{display:none !important}
 fieldset.slots{border:1px solid var(--line);border-radius:12px;padding:10px 14px 14px;margin:0}
 fieldset.slots legend{font-weight:500;font-size:16px;padding:0 6px}
@@ -158,6 +158,7 @@ fieldset.slots legend{font-weight:500;font-size:16px;padding:0 6px}
     <button type="button" class="btn" id="tabMatches">Your matches</button>
     <button type="button" class="btn ghost" id="tabReqs">Swap requests <span id="reqCount"></span></button>
     <button type="button" class="btn ghost" id="tabExplore">Explore</button>
+    <button type="button" class="btn ghost" id="tabJournal">Journal</button>
   </div>
 
   <div class="authwrap" id="authView" hidden>
@@ -256,7 +257,15 @@ fieldset.slots legend{font-weight:500;font-size:16px;padding:0 6px}
     <div id="matchList"></div>
   </div>
 
-    <div class="card matches" id="exploreView" hidden>
+    <div class="card matches" id="journalView" hidden>
+    <h2>My learning journal</h2>
+    <p class="sub" id="jSub"></p>
+    <button type="button" class="btn ghost" id="certBtn" hidden>Download my certificate</button>
+    <p class="note">Only you can see your journal. The certificate shows participation, not an official qualification.</p>
+    <div id="jList"></div>
+  </div>
+
+  <div class="card matches" id="exploreView" hidden>
     <h2>Explore members</h2>
     <p class="sub" id="exSub">Browse everyone, even without a perfect match.</p>
     <div class="filterbar">
@@ -308,7 +317,7 @@ async function show(user) {
   currentUser = user;
   $("authView").hidden = !!user;
   $("logout").hidden = !user;
-  ["profileView", "matchView", "reqView", "exploreView", "termsView", "suspView", "recView", "dashBar", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
+  ["profileView", "matchView", "reqView", "exploreView", "journalView", "termsView", "suspView", "recView", "dashBar", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
   if (!user) { setStage("auth"); return; }
   $("who").textContent = "Logged in as " + user.email;
   var sp = await sb.from("suspended").select("reason").eq("user_id", user.id).maybeSingle();
@@ -343,12 +352,11 @@ function setStage(st) {
   }
 }
 function setTab(t) {
-  $("matchView").hidden = t !== "matches";
-  $("reqView").hidden = t !== "requests";
-  $("exploreView").hidden = t !== "explore";
-  $("tabMatches").className = "btn" + (t === "matches" ? "" : " ghost");
-  $("tabReqs").className = "btn" + (t === "requests" ? "" : " ghost");
-  $("tabExplore").className = "btn" + (t === "explore" ? "" : " ghost");
+  var m = { matches: "matchView", requests: "reqView", explore: "exploreView", journal: "journalView" };
+  Object.keys(m).forEach(function (k) { $(m[k]).hidden = t !== k; });
+  [["tabMatches", "matches"], ["tabReqs", "requests"], ["tabExplore", "explore"], ["tabJournal", "journal"]].forEach(function (x) {
+    $(x[0]).className = "btn" + (t === x[1] ? "" : " ghost");
+  });
 }
 function setComplete(done, p) {
   $("profileView").hidden = done;
@@ -364,6 +372,7 @@ function setComplete(done, p) {
     $("matchView").hidden = true;
     $("reqView").hidden = true;
     $("exploreView").hidden = true;
+    $("journalView").hidden = true;
   }
   setStage(done ? "dashboard" : "profile");
 }
@@ -371,7 +380,7 @@ function editProfileMode() {
   $("profileView").hidden = false;
   $("profileForm").hidden = false;
   $("profileSummary").hidden = true;
-  ["dashBar", "dashTabs", "matchView", "reqView", "exploreView"].forEach(function (id) { $(id).hidden = true; });
+  ["dashBar", "dashTabs", "matchView", "reqView", "exploreView", "journalView"].forEach(function (id) { $(id).hidden = true; });
   setStage("profile");
 }
 var pendingIn = 0, unread = {};
@@ -410,7 +419,7 @@ function renderDash() {
   updateBadges();
 }
 function showRecovery(canCancel) {
-  ["authView", "profileView", "matchView", "reqView", "exploreView", "termsView", "suspView", "dashBar", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
+  ["authView", "profileView", "matchView", "reqView", "exploreView", "journalView", "termsView", "suspView", "dashBar", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
   $("recView").hidden = false;
   $("recCancel").hidden = !canCancel;
   setStage("gate");
@@ -546,6 +555,10 @@ async function loadMatches(me) {
   blocks = bl.error ? [] : bl.data;
   blockedIds = {};
   blocks.forEach(function (x) { blockedIds[x.blocked_id] = true; });
+  var jr = await sb.from("journal").select("*").order("created_at", { ascending: false });
+  journal = jr.error ? [] : jr.data;
+  myJournal = {};
+  journal.forEach(function (x) { myJournal[x.request_id] = true; });
   var rq = await sb.from("requests").select("*").order("created_at", { ascending: false });
   if (rq.error) { $("reqSub").textContent = "Could not load requests. " + rq.error.message; return; }
   reqs = rq.data;
@@ -562,6 +575,7 @@ async function loadMatches(me) {
   renderMatches(me, lastAll);
   renderRequests();
   renderExplore();
+  renderJournal();
   renderDash();
 }
 
@@ -576,9 +590,9 @@ function makeRequestForm(parent, p) {
   msg.maxLength = 300;
   msg.setAttribute("aria-label", "Message");
   var when = document.createElement("input");
-  when.placeholder = "A time that suits you, for example: Sat 6 PM";
-  when.maxLength = 100;
-  when.setAttribute("aria-label", "Suggested time");
+  when.type = "datetime-local";
+  when.min = localNow();
+  when.setAttribute("aria-label", "Suggested date and time");
   var cs = commonSlots(lastMe || {}, p);
   if (cs.length) {
     var hint = document.createElement("p");
@@ -587,6 +601,10 @@ function makeRequestForm(parent, p) {
     form.appendChild(hint);
   }
   form.appendChild(msg);
+  var wl = document.createElement("p");
+  wl.className = "note";
+  wl.textContent = "Suggest a date and time (optional)";
+  form.appendChild(wl);
   form.appendChild(when);
   var out = document.createElement("p");
   out.className = "msg";
@@ -595,7 +613,9 @@ function makeRequestForm(parent, p) {
     say(out, "Sending…");
     var r = await sb.from("requests").insert({
       from_id: currentUser.id, to_id: p.id,
-      message: msg.value.trim(), proposed_time: when.value.trim()
+      message: msg.value.trim(),
+      proposed_time: when.value ? fmtWhen(when.value) : null,
+      proposed_at: when.value ? new Date(when.value).toISOString() : null
     });
     if (r.error) {
       send.disabled = false;
@@ -720,6 +740,146 @@ function renderExplore() {
   list.textContent = "";
   arr.forEach(function (p) { list.appendChild(memberCard(p)); });
   renderBlocked();
+}
+
+var journal = [], myJournal = {};
+function fmtWhen(v) { return new Date(v).toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true }); }
+function fmtDate(v) { return new Date(v).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); }
+function localNow() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); }
+function icsStamp(d) { return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); }
+
+function makeSchedule(parent, q, otherId) {
+  var wrap = document.createElement("div");
+  var row = document.createElement("div");
+  row.className = "actions";
+  var room = roomUrl(currentUser.id, otherId);
+  var title = ("GyaanBadlo swap with " + nameOf(otherId)).replace(/[\r\n,;]/g, " ");
+  if (q.proposed_at) {
+    var s = new Date(q.proposed_at), e = new Date(s.getTime() + 30 * 60000);
+    var cal = document.createElement("a");
+    cal.className = "btn ghost";
+    cal.target = "_blank";
+    cal.rel = "noopener";
+    cal.textContent = "Add to Google Calendar";
+    cal.href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(title) +
+      "&dates=" + icsStamp(s) + "/" + icsStamp(e) + "&details=" + encodeURIComponent("Video room: " + room) + "&location=" + encodeURIComponent(room);
+    row.appendChild(cal);
+    addButton(row, "Download .ics", "ghost", function () {
+      var ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//GyaanBadlo//EN", "BEGIN:VEVENT", "UID:" + q.id + "@gyaanbadlo",
+        "DTSTAMP:" + icsStamp(new Date()), "DTSTART:" + icsStamp(s), "DTEND:" + icsStamp(e), "SUMMARY:" + title,
+        "LOCATION:" + room, "DESCRIPTION:Video room: " + room, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+      a.download = "gyaanbadlo-swap.ics";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+  }
+  var form = document.createElement("div");
+  form.hidden = true;
+  form.className = "reqform";
+  addButton(row, q.proposed_at ? "Change time" : "Set date and time", "ghost", function () { form.hidden = !form.hidden; });
+  var t = document.createElement("input");
+  t.type = "datetime-local";
+  t.min = localNow();
+  t.setAttribute("aria-label", "Date and time");
+  var out = document.createElement("p");
+  out.className = "msg";
+  form.appendChild(t);
+  var save = addButton(form, "Save time", "", async function () {
+    if (!t.value) { say(out, "Pick a date and time first.", "err"); return; }
+    save.disabled = true;
+    var r = await sb.rpc("set_session_time", { req: q.id, ts: new Date(t.value).toISOString() });
+    if (r.error) { save.disabled = false; say(out, r.error.message, "err"); return; }
+    loadMatches(lastMe);
+  });
+  form.appendChild(out);
+  wrap.appendChild(row);
+  wrap.appendChild(form);
+  parent.appendChild(wrap);
+}
+
+function makeJournalForm(parent, q, otherId) {
+  if (myJournal[q.id]) { line(parent, "Saved in your journal.").className = "status"; return; }
+  var wrap = document.createElement("div");
+  var form = document.createElement("div");
+  form.hidden = true;
+  form.className = "reqform";
+  addButton(wrap, "Add to my journal", "ghost", function () { form.hidden = !form.hidden; });
+  var a = document.createElement("input");
+  a.maxLength = 400;
+  a.placeholder = "What did you learn?";
+  a.setAttribute("aria-label", "What did you learn");
+  var b = document.createElement("input");
+  b.maxLength = 400;
+  b.placeholder = "What did you teach? (optional)";
+  b.setAttribute("aria-label", "What did you teach");
+  form.appendChild(a);
+  form.appendChild(b);
+  var out = document.createElement("p");
+  out.className = "msg";
+  var send = addButton(form, "Save entry", "", async function () {
+    if (!a.value.trim() && !b.value.trim()) { say(out, "Write at least one line.", "err"); return; }
+    send.disabled = true;
+    var r = await sb.from("journal").insert({
+      user_id: currentUser.id, request_id: q.id, partner_id: otherId, partner_name: nameOf(otherId),
+      learned: a.value.trim() || null, taught: b.value.trim() || null
+    });
+    if (r.error) { send.disabled = false; say(out, "Could not save. " + r.error.message, "err"); return; }
+    loadMatches(lastMe);
+  });
+  form.appendChild(out);
+  wrap.appendChild(form);
+  parent.appendChild(wrap);
+}
+
+function renderJournal() {
+  var box = $("jList");
+  box.textContent = "";
+  $("jSub").textContent = journal.length ? journal.length + (journal.length === 1 ? " entry" : " entries") : "No entries yet. After a swap, add what you learned.";
+  $("certBtn").hidden = !journal.length;
+  journal.forEach(function (j) {
+    var d = document.createElement("div");
+    d.className = "person";
+    line(d, "Swap with " + (j.partner_name || "a member"), "h3");
+    line(d, fmtDate(j.created_at)).className = "status";
+    if (j.learned) line(d, "I learned: " + j.learned);
+    if (j.taught) line(d, "I taught: " + j.taught);
+    addButton(d, "Delete", "ghost", async function () {
+      if (!confirm("Delete this journal entry?")) return;
+      var r = await sb.from("journal").delete().eq("id", j.id);
+      if (!r.error) loadMatches(lastMe);
+    });
+    box.appendChild(d);
+  });
+}
+
+function downloadCert() {
+  var n = journal.length, c = document.createElement("canvas");
+  c.width = 1200;
+  c.height = 800;
+  var g = c.getContext("2d");
+  g.fillStyle = "#FBF8F1"; g.fillRect(0, 0, 1200, 800);
+  g.strokeStyle = "#2B2A6F"; g.lineWidth = 14; g.strokeRect(30, 30, 1140, 740);
+  g.strokeStyle = "#F5B82E"; g.lineWidth = 4; g.strokeRect(58, 58, 1084, 684);
+  g.textAlign = "center";
+  g.fillStyle = "#2B2A6F"; g.font = "700 64px 'Baloo 2', Georgia, serif"; g.fillText("Certificate of Participation", 600, 210);
+  g.fillStyle = "#5B5873"; g.font = "28px 'Hind', Georgia, serif"; g.fillText("This certifies that", 600, 290);
+  g.fillStyle = "#1E1B3A"; g.font = "700 76px 'Baloo 2', Georgia, serif"; g.fillText($("barName").textContent || "GyaanBadlo member", 600, 400, 1000);
+  g.fillStyle = "#5B5873"; g.font = "30px 'Hind', Georgia, serif";
+  g.fillText("documented " + n + (n === 1 ? " skill swap" : " skill swaps") + " on GyaanBadlo", 600, 480);
+  g.fillText("Gyaan level: " + $("lvName").textContent, 600, 530);
+  g.fillText(new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }), 600, 600);
+  g.fillStyle = "#2B2A6F"; g.font = "700 34px 'Baloo 2', Georgia, serif"; g.fillText("GyaanBadlo: Teach one skill. Learn another.", 600, 690);
+  c.toBlob(function (b) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(b);
+    a.download = "GyaanBadlo-certificate.png";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
 }
 
 function setAvatar(el, url, name) {
@@ -1012,6 +1172,8 @@ function renderRequests() {
       d.appendChild(a);
       makeChat(d, q);
       makeReview(d, q, otherId);
+      makeSchedule(d, q, otherId);
+      makeJournalForm(d, q, otherId);
     } else {
       line(d, "Declined", "span").className = "tag soft";
     }
@@ -1103,6 +1265,8 @@ $("editBtn").addEventListener("click", editProfileMode);
 $("tabMatches").addEventListener("click", function () { setTab("matches"); });
 $("tabReqs").addEventListener("click", function () { setTab("requests"); });
 $("tabExplore").addEventListener("click", function () { setTab("explore"); });
+$("tabJournal").addEventListener("click", function () { setTab("journal"); });
+$("certBtn").addEventListener("click", downloadCert);
 ["xSearch", "xCity", "xLevel", "xFav"].forEach(function (id) { $(id).addEventListener("input", renderExplore); });
 $("pwBtn").addEventListener("click", function () { showRecovery(true); });
 $("recCancel").addEventListener("click", function () { $("recView").hidden = true; show(currentUser); });
