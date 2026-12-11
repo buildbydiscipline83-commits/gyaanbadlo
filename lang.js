@@ -72,6 +72,7 @@
     "Log out": "लॉग आउट",
     "Please wait…": "कृपया रुकें…",
     "Back to app": "ऐप पर वापस",
+    "Settings": "सेटिंग्स",
     "Password": "पासवर्ड",
     "Type the password again": "पासवर्ड फिर से लिखें",
     "Use letters and numbers in your password.": "पासवर्ड में अक्षर और अंक दोनों रखें।",

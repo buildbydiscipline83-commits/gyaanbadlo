@@ -132,15 +132,17 @@ fieldset.slots legend{font-weight:500;font-size:16px;padding:0 6px}
 .phead.tap{cursor:pointer}
 details.more{margin-top:10px}
 details.more summary,.fdet summary{cursor:pointer;color:var(--indigo);font-size:16px;font-weight:500;margin:6px 0}
-.next{flex-basis:100%;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:rgba(245,184,46,.2);border-radius:12px;padding:10px 14px;font-size:16px}
+.next{margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:rgba(245,184,46,.2);border-radius:12px;padding:10px 14px;font-size:16px}
 .next b{font-weight:700}
-.rail{position:fixed;left:0;top:0;bottom:0;width:60px;background:#14132B;display:flex;flex-direction:column;gap:6px;padding:14px 6px;z-index:40;overflow-y:auto}
+.rail{position:fixed;left:0;top:0;bottom:0;width:60px;background:#FDF1D5;border-right:1px solid #EBDDB8;display:flex;flex-direction:column;gap:6px;padding:14px 6px;z-index:40;overflow-y:auto}
 .rail[hidden]{display:none !important}
-.rail button{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;border-left:3px solid transparent;border-radius:10px;background:transparent;color:#B4B1C8;font:500 16px "Hind",sans-serif;cursor:pointer;text-align:left}
-.rail button:hover{background:rgba(255,255,255,.08);color:#fff}
-.rail button.on{background:rgba(245,184,46,.16);color:#F5B82E;border-left-color:#F5B82E}
-.rail button:focus-visible{outline:3px solid #F5B82E;outline-offset:-3px}
+.rail button{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;border-left:3px solid transparent;border-radius:10px;background:transparent;color:#2B2A6F;font:500 16px "Hind",sans-serif;cursor:pointer;text-align:left}
+.rail button:hover{background:rgba(43,42,111,.08);color:#1E1B3A}
+.rail button.on{background:#F5B82E;color:#1E1B3A;border-left-color:#2B2A6F}
+.rail button:focus-visible{outline:3px solid #2B2A6F;outline-offset:-3px}
 .rail .ic{flex:none}
+.rail #tabSettings{margin-top:auto}
+.rail #reqCount:not(:empty){background:#2B2A6F;color:#fff}
 .rail .lbl{display:none}
 .rail #reqCount:not(:empty){position:absolute;top:2px;right:2px;margin:0;min-width:18px;line-height:18px;font-size:12px;padding:0 4px}
 body[data-stage="dashboard"]{padding-left:60px}
@@ -182,7 +184,10 @@ body[data-stage="dashboard"]{padding-left:60px}
 
   <ol class="stepper" id="stepper"><li>Account</li><li>Profile</li><li>Matches</li></ol>
 
+  <div class="next" id="nextStep" hidden></div>
+
   <div class="dashbar" id="dashBar" hidden>
+    <h2 style="flex-basis:100%;margin:0 0 4px;font-size:26px">Settings</h2>
     <span class="avatar" id="barAvatar" aria-hidden="true"></span>
     <div class="grow"><b id="barName"></b>
       <div class="level"><span>Gyaan level</span>: <b id="lvName"></b> · <span id="lvSwaps"></span> <span id="lvStreak"></span> <b id="lvBadge"></b></div>
@@ -190,7 +195,6 @@ body[data-stage="dashboard"]{padding-left:60px}
     <button type="button" class="btn ghost" id="viewBtn">My profile</button>
     <button type="button" class="btn ghost" id="editBtn">Edit profile</button>
     <button type="button" class="btn ghost" id="pwBtn">Change password</button>
-    <div class="next" id="nextStep"></div>
   </div>
   <div class="rail" id="dashTabs" hidden>
     <button type="button" id="tabMatches" class="on" aria-label="Your matches" title="Your matches"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><span class="lbl">Your matches</span></button>
@@ -198,6 +202,7 @@ body[data-stage="dashboard"]{padding-left:60px}
     <button type="button" id="tabExplore" aria-label="Explore" title="Explore"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg><span class="lbl">Explore</span></button>
     <button type="button" id="tabJournal" aria-label="Journal" title="Journal"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span class="lbl">Journal</span></button>
     <button type="button" id="tabCommunity" aria-label="Community" title="Community"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="lbl">Community</span></button>
+    <button type="button" id="tabSettings" aria-label="Settings" title="Settings"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="lbl">Settings</span></button>
   </div>
 
   <div class="authwrap" id="authView" hidden>
@@ -409,7 +414,7 @@ async function show(user) {
   currentUser = user;
   $("authView").hidden = !!user;
   $("logout").hidden = !user;
-  ["profileView", "matchView", "reqView", "exploreView", "journalView", "communityView", "termsView", "suspView", "recView", "verifyView", "dashBar", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
+  ["profileView", "matchView", "reqView", "exploreView", "journalView", "communityView", "termsView", "suspView", "recView", "verifyView", "dashBar", "nextStep", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
   if (!user) { setStage("auth"); return; }
   $("who").textContent = "Logged in as " + user.email;
   if (!user.email_confirmed_at) { $("verifyEmail").textContent = user.email; $("verifyView").hidden = false; setStage("gate"); return; }
@@ -446,9 +451,9 @@ function setStage(st) {
   }
 }
 function setTab(t) {
-  var m = { matches: "matchView", requests: "reqView", explore: "exploreView", journal: "journalView", community: "communityView" };
+  var m = { matches: "matchView", requests: "reqView", explore: "exploreView", journal: "journalView", community: "communityView", settings: "dashBar" };
   Object.keys(m).forEach(function (k) { $(m[k]).hidden = t !== k; });
-  [["tabMatches", "matches"], ["tabReqs", "requests"], ["tabExplore", "explore"], ["tabJournal", "journal"], ["tabCommunity", "community"]].forEach(function (x) {
+  [["tabMatches", "matches"], ["tabReqs", "requests"], ["tabExplore", "explore"], ["tabJournal", "journal"], ["tabCommunity", "community"], ["tabSettings", "settings"]].forEach(function (x) {
     $(x[0]).className = t === x[1] ? "on" : "";
   });
 }
@@ -456,7 +461,8 @@ function setComplete(done, p) {
   $("profileView").hidden = done;
   $("profileForm").hidden = done;
   $("profileSummary").hidden = true;
-  $("dashBar").hidden = !done;
+  $("dashBar").hidden = true;
+  $("nextStep").hidden = !done;
   $("dashTabs").hidden = !done;
   if (done) {
     $("barName").textContent = (p && p.name) || "";
@@ -475,7 +481,7 @@ function editProfileMode() {
   $("profileView").hidden = false;
   $("profileForm").hidden = false;
   $("profileSummary").hidden = true;
-  ["dashBar", "dashTabs", "matchView", "reqView", "exploreView", "journalView", "communityView"].forEach(function (id) { $(id).hidden = true; });
+  ["dashBar", "nextStep", "dashTabs", "matchView", "reqView", "exploreView", "journalView", "communityView"].forEach(function (id) { $(id).hidden = true; });
   setStage("profile");
 }
 var pendingIn = 0, unread = {};
@@ -520,7 +526,7 @@ function renderDash() {
   updateBadges();
 }
 function showRecovery(canCancel) {
-  ["authView", "profileView", "matchView", "reqView", "exploreView", "journalView", "communityView", "termsView", "suspView", "verifyView", "dashBar", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
+  ["authView", "profileView", "matchView", "reqView", "exploreView", "journalView", "communityView", "termsView", "suspView", "verifyView", "dashBar", "nextStep", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
   $("recView").hidden = false;
   $("recCancel").hidden = !canCancel;
   setStage("gate");
@@ -1642,6 +1648,7 @@ $("tabReqs").addEventListener("click", function () { setTab("requests"); });
 $("tabExplore").addEventListener("click", function () { setTab("explore"); });
 $("tabJournal").addEventListener("click", function () { setTab("journal"); });
 $("tabCommunity").addEventListener("click", function () { setTab("community"); });
+$("tabSettings").addEventListener("click", function () { setTab("settings"); });
 $("viewBtn").addEventListener("click", function () { if (myProfile) openProfile(myProfile, true); });
 $("barAvatar").addEventListener("click", function () { if (myProfile) openProfile(myProfile, true); });
 $("sheetX").addEventListener("click", closeSheet);
