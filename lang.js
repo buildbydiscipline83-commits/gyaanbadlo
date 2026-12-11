@@ -359,7 +359,7 @@
   var LANGS = { hi: HI, mr: MR, bn: BN };
   var lang = "en";
   try { var sv = localStorage.getItem("lang") || (navigator.language || "").slice(0, 2); lang = LANGS[sv] ? sv : "en"; } catch (e) {}
-  var origText = new WeakMap(), origAttr = new WeakMap(), ATTRS = ["placeholder", "aria-label"];
+  var origText = new WeakMap(), origAttr = new WeakMap(), ATTRS = ["placeholder", "aria-label", "title"];
 
   function tr(s) {
     var k = s.replace(/\s+/g, " ").trim();
@@ -394,7 +394,7 @@
       if (p !== "SCRIPT" && p !== "STYLE") doText(n);
     }
     doEl(root);
-    root.querySelectorAll("[placeholder],[aria-label]").forEach(doEl);
+    root.querySelectorAll("[placeholder],[aria-label],[title]").forEach(doEl);
   }
 
   var btn, obs;
