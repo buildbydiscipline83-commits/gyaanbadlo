@@ -111,7 +111,52 @@ details p{margin:10px 0 0;color:var(--muted)}
 .fb-msg{margin:8px 0 0;min-height:1.5em;font-weight:500;font-size:15px}
 .fb-msg.err{color:var(--fb-err)}
 .fb-msg.ok{color:var(--fb-ok)}
+
+.js .rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;transition:none}}
+.peek{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+.ticks{list-style:none;padding:0;margin:0 0 24px}
+.ticks li{position:relative;padding-left:30px;margin:10px 0}
+.ticks li::before{content:"✓";position:absolute;left:0;color:var(--marigold);font-weight:700;font-size:20px}
+.phone{width:280px;margin:0 auto;background:#1E1B3A;border-radius:38px;padding:12px;box-shadow:0 18px 40px rgba(43,42,111,.25)}
+.screen{background:var(--paper);border-radius:28px;padding:16px;min-height:400px}
+.screen .tag{display:inline-block;background:var(--line);border-radius:999px;padding:2px 12px;font-size:14px;margin-bottom:10px}
+.mini{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;font-size:16px}
+.mini p{margin:4px 0;color:var(--muted);font-size:15px}
+.mrow{display:flex;gap:10px;align-items:center}
+.mav{width:48px;height:48px;border-radius:50%;background:var(--marigold);color:#1E1B3A;display:flex;align-items:center;justify-content:center;font:700 22px "Baloo 2",sans-serif}
+.msub{color:var(--muted);font-size:14px}
+.mtag{display:inline-block;background:var(--marigold);color:#1E1B3A;border-radius:999px;padding:1px 12px;font-size:14px;font-weight:500;margin:8px 0 2px}
+.mrate{font-weight:500;color:var(--ink) !important}
+.mfree{color:var(--indigo) !important;font-weight:500}
+.mbtn{display:inline-block;margin-top:8px;background:var(--btn);color:var(--btn-text);border-radius:999px;padding:6px 18px;font-size:15px}
+.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.trust div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;transition:transform .2s}
+.trust div:hover,.pair:hover,.who div:hover{transform:translateY(-3px)}
+.trust h3{font-size:20px;margin:10px 0 4px}
+.trust p{margin:0;color:var(--muted);font-size:16px}
+.ti{display:inline-flex;width:48px;height:48px;border-radius:50%;background:var(--marigold);color:#1E1B3A;align-items:center;justify-content:center}
+#dmInput{display:block;width:100%;max-width:440px;padding:12px 16px;border:1px solid var(--line);border-radius:999px;font:400 17px "Hind",sans-serif;background:var(--card);color:var(--ink)}
+#dmInput:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+.dmres{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:16px;min-height:60px}
+.dmres .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 22px;text-align:center}
+.dmres .box b{display:block;font:700 34px "Baloo 2",sans-serif;color:var(--indigo)}
+.dmres .box span{color:var(--muted);font-size:15px}
+.dmres p{margin:0;color:var(--muted);flex-basis:100%}
+.mcta{display:none}
+@media (max-width:900px){.peek{grid-template-columns:1fr}.trust{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:700px){.mcta{display:block;position:fixed;left:16px;right:104px;bottom:22px;z-index:45;text-align:center;background:var(--btn);color:var(--btn-text);border-radius:999px;padding:14px;font:500 17px "Hind",sans-serif;text-decoration:none}}
+@media (max-width:520px){.trust{grid-template-columns:1fr}}
 </style>
+<link rel="canonical" href="https://gyaanbadlo.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GyaanBadlo">
+<meta property="og:title" content="GyaanBadlo – Teach one skill. Learn another.">
+<meta property="og:description" content="Swap skills with real people over free video sessions. No fees, no money needed.">
+<meta property="og:url" content="https://gyaanbadlo.vercel.app/">
+<meta property="og:image" content="https://gyaanbadlo.vercel.app/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B2A6F">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -149,6 +194,36 @@ details p{margin:10px 0 0;color:var(--muted)}
       </div>
     </div>
 
+    <section id="peek" class="rv" aria-labelledby="pk-h">
+      <div class="peek">
+        <div>
+          <h2 id="pk-h">A peek inside</h2>
+          <p class="lead">This is an example. Real members show their own photo, skills, ratings and free times.</p>
+          <ul class="ticks">
+            <li>Matches that fit both ways</li>
+            <li>Chat, pick a time, and add it to your calendar</li>
+            <li>Earn levels, streaks, badges and a certificate</li>
+            <li>Explore members on a city map</li>
+          </ul>
+          <a class="btn" href="app.html">Sign up free</a>
+        </div>
+        <div class="phone" aria-label="Example of a match card">
+          <div class="screen">
+            <span class="tag">Example profile</span>
+            <div class="mini">
+              <div class="mrow"><span class="mav">P</span><div><b>Priya</b><br><span class="msub">Jaipur</span></div></div>
+              <span class="mtag">Perfect swap</span>
+              <p>Teaches: Excel</p>
+              <p>Wants to learn: Hindi</p>
+              <p class="mrate">★ 4.9 (6 reviews)</p>
+              <p class="mfree">You are both free: Weekday evenings</p>
+              <span class="mbtn">Request swap</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="how" aria-labelledby="how-h">
       <h2 id="how-h">How it works</h2>
       <p class="lead">Three steps from signing up to your first lesson.</p>
@@ -157,6 +232,13 @@ details p{margin:10px 0 0;color:var(--muted)}
         <li><h3>Get matched</h3><p>We show people whose skills fit yours. A perfect swap means you can each teach the other.</p></li>
         <li><h3>Request and swap</h3><p>Send a short message and a time. When they accept, you both get a free video room.</p></li>
       </ol>
+    </section>
+
+    <section id="demand" class="rv" aria-labelledby="dm-h">
+      <h2 id="dm-h">Is your skill wanted?</h2>
+      <p class="lead">Type a skill to see how many members teach it and how many want to learn it.</p>
+      <input id="dmInput" type="search" maxlength="40" placeholder="Try: Excel, guitar, English" aria-label="Skill to look up">
+      <div class="dmres" id="dmRes" role="status" aria-live="polite"></div>
     </section>
 
     <section aria-labelledby="ex-h">
@@ -188,6 +270,17 @@ details p{margin:10px 0 0;color:var(--muted)}
       </div>
     </section>
 
+    <section id="safe" class="rv" aria-labelledby="sf-h">
+      <h2 id="sf-h">Built to be safe</h2>
+      <p class="lead">Everything is free, and we work hard to keep scammers out.</p>
+      <div class="trust">
+        <div><span class="ti"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span><h3>Email-verified members</h3><p>Every account confirms its email before it can join.</p></div>
+        <div><span class="ti"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M4.9 4.9l14.2 14.2"/></svg></span><h3>Scam protection</h3><p>Links, phone numbers and payment words are blocked in chat.</p></div>
+        <div><span class="ti"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg></span><h3>Report and block</h3><p>One tap on any profile. Rule breakers are suspended.</p></div>
+        <div><span class="ti"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></span><h3>Free, always</h3><p>Nobody on GyaanBadlo can ask you to pay.</p></div>
+      </div>
+    </section>
+
     <section id="faq" aria-labelledby="faq-h">
       <h2 id="faq-h">Questions</h2>
       <div class="faq">
@@ -198,12 +291,13 @@ details p{margin:10px 0 0;color:var(--muted)}
       </div>
     </section>
 
-    <div class="band">
+    <div class="band rv">
       <h2>Your next skill is one swap away</h2>
       <p>Create your free profile and see who fits your skills.</p>
       <a class="btn gold" href="app.html">Sign up free</a>
     </div>
   </main>
+  <a class="mcta" href="app.html">Sign up free</a>
 
 </div>
 
@@ -341,6 +435,41 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       say("No internet connection. Please try again.", "err");
     }
     send.disabled = false;
+  });
+})();
+</script>
+<script>
+(function () {
+  document.documentElement.classList.add("js");
+  var els = document.querySelectorAll(".rv");
+  if (!("IntersectionObserver" in window)) { els.forEach(function (e) { e.classList.add("in"); }); }
+  else {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { threshold: 0.12 });
+    els.forEach(function (e) { io.observe(e); });
+  }
+  var input = document.getElementById("dmInput"), res = document.getElementById("dmRes"), t;
+  function box(n, label) {
+    var d = document.createElement("div"), b = document.createElement("b"), s = document.createElement("span");
+    d.className = "box"; b.textContent = n; s.textContent = label; d.appendChild(b); d.appendChild(s); res.appendChild(d);
+  }
+  input.addEventListener("input", function () {
+    clearTimeout(t);
+    var q = input.value.trim();
+    if (q.length < 3) { res.textContent = ""; return; }
+    t = setTimeout(function () {
+      fetch("https://vtwaoostqduxtfudhqko.supabase.co/rest/v1/rpc/skill_demand", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "apikey": "sb_publishable_04PT28X67BJOERi8_Yipig_cbWBQgzN" },
+        body: JSON.stringify({ q: q })
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        res.textContent = "";
+        box(d.want, "want to learn it");
+        box(d.teach, "teach it");
+        var p = document.createElement("p");
+        p.textContent = d.want + d.teach === 0 ? "Nobody has listed this yet. Be the first!" : d.want > d.teach ? "More people want this than teach it. Teaching it could make you very popular." : "Good news: there are people who can teach this.";
+        res.appendChild(p);
+      }).catch(function () { res.textContent = "Could not check right now. Please try again."; });
+    }, 400);
   });
 })();
 </script>

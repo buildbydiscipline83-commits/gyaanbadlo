@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light only">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GyaanBadlo – Log in</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -158,6 +159,8 @@ body[data-stage="dashboard"] .drawer{display:flex}
 .rail #reqCount:not(:empty){margin-left:auto;background:#2B2A6F;color:#fff}
 body[data-stage="dashboard"] header{display:none}
 body[data-stage="dashboard"] .wrap{padding-top:68px}
+.timer{margin-top:10px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px}
+.clock{font:700 52px "Baloo 2",sans-serif;color:var(--indigo);line-height:1.1;margin:4px 0 8px}
 .foot{margin-top:28px;padding-bottom:70px;color:var(--muted);font-size:15px}
 .foot a{color:var(--indigo)}
 .fb-circle{position:fixed;right:18px;bottom:22px;width:72px;height:72px;border-radius:50%;border:0;background:var(--btn);color:var(--btn-text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:500 12px "Hind",sans-serif;line-height:1.1;cursor:pointer;z-index:50;box-shadow:0 4px 14px rgba(30,27,58,.28)}
@@ -907,6 +910,52 @@ function fmtDate(v) { return new Date(v).toLocaleDateString("en-IN", { day: "num
 function localNow() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); }
 function icsStamp(d) { return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); }
 
+function makeTimer(parent) {
+  var wrap = document.createElement("div"), box = document.createElement("div");
+  box.hidden = true;
+  box.className = "timer";
+  var lbl = document.createElement("p"), clock = document.createElement("div"), phase = 0, left = 900, tid = null;
+  lbl.className = "msg";
+  clock.className = "clock";
+  var row = document.createElement("div");
+  row.className = "actions";
+  function paint() {
+    var m = Math.floor(left / 60), s = left % 60;
+    clock.textContent = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+    lbl.textContent = phase < 2 ? "Turn " + (phase + 1) + " of 2" : "Session finished. Thank you both!";
+  }
+  function stop() { clearInterval(tid); tid = null; go.textContent = "Start"; }
+  function tick() {
+    if (!document.body.contains(clock)) { clearInterval(tid); return; }
+    left--;
+    if (left <= 0) {
+      if (navigator.vibrate) navigator.vibrate(300);
+      if (phase < 1) { phase++; left = 900; } else { phase = 2; left = 0; stop(); }
+    }
+    paint();
+  }
+  var go = addButton(row, "Start", "", function () {
+    if (tid) { stop(); return; }
+    if (phase < 2) { tid = setInterval(tick, 1000); go.textContent = "Pause"; }
+  });
+  addButton(row, "Next turn", "ghost", function () { stop(); if (phase < 1) { phase = 1; left = 900; } paint(); });
+  addButton(row, "Reset", "ghost", function () { stop(); phase = 0; left = 900; paint(); });
+  var tips = document.createElement("details");
+  tips.className = "more";
+  var sm = document.createElement("summary");
+  sm.textContent = "Tips for teaching in 15 minutes";
+  tips.appendChild(sm);
+  ["Pick one small thing to teach, not everything.", "Start with a quick example, then let them try it.", "Ask them to repeat it back in their own words.", "Share one practice task they can do later.", "Be patient. You were a beginner once."].forEach(function (t) { line(tips, "• " + t); });
+  box.appendChild(lbl);
+  box.appendChild(clock);
+  box.appendChild(row);
+  box.appendChild(tips);
+  paint();
+  var tog = addButton(wrap, "Start swap timer", "ghost", function () { box.hidden = !box.hidden; tog.textContent = box.hidden ? "Start swap timer" : "Hide timer"; });
+  wrap.appendChild(box);
+  parent.appendChild(wrap);
+}
+
 function makeSchedule(parent, q, otherId) {
   var wrap = document.createElement("div");
   var row = document.createElement("div");
@@ -1586,6 +1635,7 @@ function renderRequests() {
       makeChat(d, q);
       makeReview(d, q, otherId);
       makeSchedule(d, q, otherId);
+      makeTimer(d);
       makeJournalForm(d, q, otherId);
     } else {
       line(d, "Declined", "span").className = "tag soft";
