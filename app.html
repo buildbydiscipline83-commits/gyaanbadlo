@@ -163,6 +163,13 @@ body[data-stage="dashboard"] .wrap{padding-top:68px}
 .clock{font:700 52px "Baloo 2",sans-serif;color:var(--indigo);line-height:1.1;margin:4px 0 8px}
 .why{background:rgba(245,184,46,.18);border-radius:12px;padding:10px 14px;margin:8px 0}
 .why p{margin:2px 0;color:var(--ink)}
+.fold{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:2px 14px;background:var(--card)}
+.fold summary{cursor:pointer;font-weight:500;padding:10px 0;color:var(--ink)}
+.foldbody{display:grid;gap:10px;padding-bottom:12px}
+.foldbody button.btn{margin-top:0}
+.primrow{align-items:center;margin:8px 0}
+.vid{position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;background:#000}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .foot{margin-top:28px;padding-bottom:70px;color:var(--muted);font-size:15px}
 .foot a{color:var(--indigo)}
 .fb-circle{position:fixed;right:18px;bottom:22px;width:72px;height:72px;border-radius:50%;border:0;background:var(--btn);color:var(--btn-text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:500 12px "Hind",sans-serif;line-height:1.1;cursor:pointer;z-index:50;box-shadow:0 4px 14px rgba(30,27,58,.28)}
@@ -285,10 +292,11 @@ body[data-stage="dashboard"] .wrap{padding-top:68px}
         <p class="msg" id="photoMsg" role="status"></p></div>
       </div>
       <div><label for="name">Your name</label><input id="name" required autocomplete="name"></div>
-      <div><label for="city">City</label><input id="city" autocomplete="address-level2" placeholder="For example: Jaipur"></div>
+      <div><label for="city">City</label><input id="city" list="cityList" autocomplete="off" placeholder="Start typing your city, then pick it"><datalist id="cityList"></datalist><p class="note">Pick your city from the list so it shows correctly on the map.</p></div>
       <div><label for="teach">What can you teach?</label><input id="teach" required placeholder="For example: Hindi, cricket basics"></div>
       <div><label for="learn">What do you want to learn?</label><input id="learn" required placeholder="For example: Excel, spoken English"></div>
       <div><label for="bio">Short bio (optional)</label><input id="bio" maxlength="300" placeholder="One or two lines about you"></div>
+      <div><label for="demo">Demo video link (optional)</label><input id="demo" placeholder="Paste a YouTube link of you teaching or showing your skill"><p class="note">Upload to YouTube as “Unlisted”, then paste the link here.</p></div>
       <div><label for="teachLevel">Your level in what you teach</label><select id="teachLevel"><option value="">Not set</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="expert">Expert</option></select></div>
       <div><label for="learnLevel">Your level in what you want to learn</label><select id="learnLevel"><option value="">Not set</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="expert">Expert</option></select></div>
       <fieldset class="slots"><legend>When are you free? (optional)</legend><div class="slotgrid">
@@ -595,6 +603,8 @@ async function loadProfile() {
     $("learn").value = r.data.wants_to_learn || "";
     $("bio").value = r.data.bio || "";
     myProfile = r.data;
+    cityPick = r.data.lat != null ? { name: r.data.city, country: r.data.country, lat: r.data.lat, lng: r.data.lng } : null;
+    $("demo").value = r.data.demo_video_id ? "https://youtu.be/" + r.data.demo_video_id : "";
     $("teachLevel").value = r.data.teach_level || "";
     $("learnLevel").value = r.data.learn_level || "";
     document.querySelectorAll("input[name=slot]").forEach(function (c) { c.checked = (r.data.availability || []).indexOf(c.value) > -1; });
@@ -835,6 +845,7 @@ function levelTags(d, p) {
   if (p.teach_level) tagSpan(row, LEVELNAME[p.teach_level] + " teacher");
   if (p.learn_level) tagSpan(row, LEVELNAME[p.learn_level] + " learner");
   if (p.email_verified) tagSpan(row, "Email verified");
+  if (p.demo_video_id) tagSpan(row, "Demo video");
   var rv = reliab[p.id];
   if (rv && rv.done + rv.no_show >= 2) tagSpan(row, "Shows up: " + rv.done + " of " + (rv.done + rv.no_show));
   if (p.id) sharedGroups(p.id).forEach(function (n) { tagSpan(row, "Group: " + n); });
@@ -1340,12 +1351,13 @@ function loadLeaflet(cb) {
   document.body.appendChild(s);
 }
 function drawMap() {
-  var counts = {}, names = {}, missing = [];
+  var counts = {}, names = {}, missing = [], coords = {}, pts = [];
   (lastAll || []).filter(function (p) { return !blockedIds[p.id]; }).forEach(function (p) {
     var k = (p.city || "").trim().toLowerCase();
     if (!k) return;
     counts[k] = (counts[k] || 0) + 1;
     names[k] = names[k] || p.city.trim();
+    if (p.lat != null && p.lng != null) coords[k] = [p.lat, p.lng];
   });
   if (!cityMap) {
     cityMap = L.map("cityMap", { scrollWheelZoom: false }).setView([22.5, 79], 4);
@@ -1354,14 +1366,19 @@ function drawMap() {
   }
   cityLayer.clearLayers();
   Object.keys(counts).forEach(function (k) {
-    var xy = CITY_XY[k];
+    var xy = coords[k] || CITY_XY[k];
     if (!xy) { missing.push(names[k]); return; }
     var m = L.circleMarker(xy, { radius: Math.min(26, 8 + counts[k] * 3), color: "#2B2A6F", weight: 2, fillColor: "#F5B82E", fillOpacity: 0.8 }).addTo(cityLayer);
     m.bindTooltip(names[k] + ": " + counts[k]);
+    pts.push(xy);
     m.on("click", function () { $("xCity").value = k; renderExplore(); $("exList").scrollIntoView({ behavior: "smooth" }); });
   });
   say($("mapMsg"), missing.length ? "Not on the map yet: " + missing.join(", ") : "Tap a circle to see the members in that city.");
-  setTimeout(function () { cityMap.invalidateSize(); }, 60);
+  setTimeout(function () {
+    cityMap.invalidateSize();
+    if (pts.length > 1) cityMap.fitBounds(pts, { padding: [30, 30], maxZoom: 6 });
+    else if (pts.length === 1) cityMap.setView(pts[0], 6);
+  }, 60);
 }
 function moreBox(d, p, id) {
   var det = document.createElement("details");
@@ -1439,6 +1456,20 @@ function openProfile(p, isMe) {
   chipRow(inner, "Teaches", p.can_teach);
   chipRow(inner, "Wants to learn", p.wants_to_learn);
   if (p.availability && p.availability.length) chipRow(inner, "Free times", slotNames(p.availability));
+  if (p.demo_video_id) {
+    line(inner, "Demo video", "h3");
+    var vf = document.createElement("div"), ifr = document.createElement("iframe");
+    vf.className = "vid";
+    ifr.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(p.demo_video_id);
+    ifr.title = "Demo video";
+    ifr.loading = "lazy";
+    ifr.allowFullscreen = true;
+    ifr.setAttribute("allow", "encrypted-media; picture-in-picture");
+    ifr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation");
+    ifr.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    vf.appendChild(ifr);
+    inner.appendChild(vf);
+  }
   rs.filter(function (x) { return x.comment; }).slice(0, 3).forEach(function (x) { line(inner, "“" + x.comment + "”").className = "status"; });
   if (isMe) addButton(inner, "Edit profile", "", function () { closeSheet(); editProfileMode(); });
   else {
@@ -1450,6 +1481,39 @@ function openProfile(p, isMe) {
   $("sheet").hidden = false;
 }
 
+var cityPick = null, cityOpts = {}, cityTimer = null;
+function cityLabel(x) { return x.name + (x.admin1 ? ", " + x.admin1 : "") + (x.country ? ", " + x.country : ""); }
+async function geoSearch(q) {
+  try {
+    var r = await fetch("https://geocoding-api.open-meteo.com/v1/search?count=8&language=en&format=json&name=" + encodeURIComponent(q));
+    var d = await r.json();
+    return (d.results || []).filter(function (x) { return /^PPL/.test(x.feature_code || ""); });
+  } catch (e) { return null; }
+}
+async function resolveCity() {
+  var v = $("city").value.trim();
+  if (!v) return null;
+  if (cityOpts[v]) return cityOpts[v];
+  if (cityPick && (v === cityPick.name || v === cityLabel(cityPick))) return cityPick;
+  var first = v.split(",")[0].trim(), res = await geoSearch(first);
+  if (res === null) return "offline";
+  var hit = res.filter(function (x) { return x.name.toLowerCase() === first.toLowerCase(); })[0];
+  return hit ? { name: hit.name, country: hit.country, lat: hit.latitude, lng: hit.longitude } : null;
+}
+function ytId(s) {
+  var m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/.exec(s || "");
+  return m ? m[1] : "";
+}
+function fold(parent, title) {
+  var det = document.createElement("details"), sm = document.createElement("summary"), body = document.createElement("div");
+  det.className = "fold";
+  sm.textContent = title;
+  body.className = "foldbody";
+  det.appendChild(sm);
+  det.appendChild(body);
+  parent.appendChild(det);
+  return body;
+}
 function setAvatar(el, url, name) {
   el.textContent = "";
   if (url) {
@@ -1498,7 +1562,7 @@ function fillCities(found) {
   sel.value = cur;
 }
 
-function makeChat(parent, q) {
+function makeChat(parent, q, btnParent) {
   var wrap = document.createElement("div");
   var box = document.createElement("div");
   box.hidden = true;
@@ -1542,7 +1606,7 @@ function makeChat(parent, q) {
     var sp = await sb.from("suspended").select("user_id").eq("user_id", currentUser.id).maybeSingle();
     if (sp.data) show(currentUser);
   }
-  toggle = addButton(wrap, "Open chat" + (unread[q.id] ? " (" + unread[q.id] + " new)" : ""), "", function () {
+  toggle = addButton(btnParent || wrap, "Open chat" + (unread[q.id] ? " (" + unread[q.id] + " new)" : ""), "", function () {
     box.hidden = !box.hidden;
     toggle.textContent = box.hidden ? "Open chat" : "Hide chat";
     clearInterval(chatTimer);
@@ -1738,20 +1802,28 @@ function renderRequests() {
     } else if (q.status === "pending") {
       line(d, "Waiting for their reply.").className = "status";
     } else if (q.status === "accepted") {
-      line(d, "Accepted", "span").className = "tag";
+      var prim = document.createElement("div");
+      prim.className = "actions primrow";
+      var accTag = document.createElement("span");
+      accTag.className = "tag";
+      accTag.textContent = "Accepted";
+      prim.appendChild(accTag);
       var a = document.createElement("a");
       a.className = "btn";
       a.href = roomUrl(currentUser.id, otherId);
       a.target = "_blank";
       a.rel = "noopener";
       a.textContent = "Open video room";
-      d.appendChild(a);
-      makeChat(d, q);
-      makeReview(d, q, otherId);
-      makeSchedule(d, q, otherId);
-      makeTimer(d);
-      makeSessionMark(d, q);
-      makeJournalForm(d, q, otherId);
+      prim.appendChild(a);
+      d.appendChild(prim);
+      makeChat(d, q, prim);
+      var plan = fold(d, "Plan the session");
+      makeSchedule(plan, q, otherId);
+      makeTimer(plan);
+      var after = fold(d, "After the session");
+      makeSessionMark(after, q);
+      makeReview(after, q, otherId);
+      makeJournalForm(after, q, otherId);
     } else {
       line(d, "Declined", "span").className = "tag soft";
     }
@@ -1786,10 +1858,18 @@ $("profileForm").addEventListener("submit", async function (e) {
   e.preventDefault();
   $("saveBtn").disabled = true;
   say($("profMsg"), "Saving…");
+  var pick = await resolveCity(), demoRaw = $("demo").value.trim(), demoId = ytId(demoRaw);
+  if (pick === "offline") { $("saveBtn").disabled = false; say($("profMsg"), "Could not check your city. Please check your internet and try again.", "err"); return; }
+  if (!pick) { $("saveBtn").disabled = false; say($("profMsg"), "We could not find that city. Please pick a real city from the suggestions.", "err"); return; }
+  if (demoRaw && !demoId) { $("saveBtn").disabled = false; say($("profMsg"), "Please paste a YouTube link (youtube.com or youtu.be).", "err"); return; }
   var r = await sb.from("profiles").upsert({
     id: currentUser.id,
     name: $("name").value.trim(),
-    city: $("city").value.trim(),
+    city: pick.name,
+    country: pick.country || null,
+    lat: pick.lat,
+    lng: pick.lng,
+    demo_video_id: demoId || null,
     can_teach: $("teach").value.trim(),
     wants_to_learn: $("learn").value.trim(),
     bio: $("bio").value.trim(),
@@ -1851,6 +1931,26 @@ $("tabExplore").addEventListener("click", function () { setTab("explore"); });
 $("tabJournal").addEventListener("click", function () { setTab("journal"); });
 $("tabCommunity").addEventListener("click", function () { setTab("community"); });
 $("tabSettings").addEventListener("click", function () { setTab("settings"); });
+$("city").addEventListener("input", function () {
+  var v = this.value.trim();
+  if (cityOpts[v]) { cityPick = cityOpts[v]; return; }
+  cityPick = null;
+  clearTimeout(cityTimer);
+  if (v.length < 2) return;
+  cityTimer = setTimeout(async function () {
+    var res = await geoSearch(v);
+    if (!res) return;
+    cityOpts = {};
+    var dl = $("cityList");
+    dl.textContent = "";
+    res.forEach(function (x) {
+      var o = document.createElement("option");
+      o.value = cityLabel(x);
+      dl.appendChild(o);
+      cityOpts[o.value] = { name: x.name, country: x.country, lat: x.latitude, lng: x.longitude };
+    });
+  }, 350);
+});
 $("gJoin").addEventListener("click", async function () {
   var c = $("gCode").value.trim();
   if (!c) { say($("gMsg"), "Type the invite code first.", "err"); return; }
