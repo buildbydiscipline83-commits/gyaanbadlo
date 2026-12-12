@@ -430,6 +430,7 @@ try {
 
 var $ = function (id) { return document.getElementById(id); };
 var mode = "signup";
+var confirmRowEl = $("confirmRow"), ageRowEl = $("ageRow");
 var currentUser = null;
 
 function say(el, text, kind) { el.textContent = text; el.className = "msg" + (kind ? " " + kind : ""); }
@@ -443,8 +444,11 @@ function setMode(m) {
   $("switchText").textContent = s ? "Already have an account?" : "New here?";
   $("switchBtn").textContent = s ? "Log in" : "Sign up";
   $("forgotBtn").hidden = s;
-  $("confirmRow").hidden = !s;
-  $("ageRow").hidden = !s;
+  [confirmRowEl, ageRowEl].forEach(function (el) {
+    if (s) { el.hidden = false; if (!el.parentNode) $("forgotBtn").parentNode.insertBefore(el, $("forgotBtn")); }
+    else if (el.parentNode) el.parentNode.removeChild(el);
+  });
+  $("email").autocomplete = s ? "email" : "username";
   $("pwLabel").textContent = s ? "Password (at least 8 characters)" : "Password";
   if (s) $("password").setAttribute("minlength", "8"); else $("password").removeAttribute("minlength");
   $("password").autocomplete = s ? "new-password" : "current-password";
@@ -1483,11 +1487,14 @@ function openProfile(p, isMe) {
 
 var cityPick = null, cityOpts = {}, cityTimer = null;
 function cityLabel(x) { return x.name + (x.admin1 ? ", " + x.admin1 : "") + (x.country ? ", " + x.country : ""); }
+function isRealCity(x) {
+  return (x.population || 0) >= 20000 || /^(PPLA|PPLA2|PPLC|PPLG)$/.test(x.feature_code || "");
+}
 async function geoSearch(q) {
   try {
-    var r = await fetch("https://geocoding-api.open-meteo.com/v1/search?count=8&language=en&format=json&name=" + encodeURIComponent(q));
+    var r = await fetch("https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&format=json&name=" + encodeURIComponent(q));
     var d = await r.json();
-    return (d.results || []).filter(function (x) { return /^PPL/.test(x.feature_code || ""); });
+    return (d.results || []).filter(isRealCity);
   } catch (e) { return null; }
 }
 async function resolveCity() {
@@ -1860,7 +1867,7 @@ $("profileForm").addEventListener("submit", async function (e) {
   say($("profMsg"), "Saving…");
   var pick = await resolveCity(), demoRaw = $("demo").value.trim(), demoId = ytId(demoRaw);
   if (pick === "offline") { $("saveBtn").disabled = false; say($("profMsg"), "Could not check your city. Please check your internet and try again.", "err"); return; }
-  if (!pick) { $("saveBtn").disabled = false; say($("profMsg"), "We could not find that city. Please pick a real city from the suggestions.", "err"); return; }
+  if (!pick) { $("saveBtn").disabled = false; say($("profMsg"), "We could not find that city. Please pick a real city (about 20,000 people or more) from the suggestions.", "err"); return; }
   if (demoRaw && !demoId) { $("saveBtn").disabled = false; say($("profMsg"), "Please paste a YouTube link (youtube.com or youtu.be).", "err"); return; }
   var r = await sb.from("profiles").upsert({
     id: currentUser.id,

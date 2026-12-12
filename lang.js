@@ -77,7 +77,7 @@
     "Demo video link (optional)": "डेमो वीडियो का लिंक (वैकल्पिक)",
     "Paste a YouTube link of you teaching or showing your skill": "सिखाते हुए या अपना हुनर दिखाते हुए वीडियो का YouTube लिंक डालें",
     "Upload to YouTube as “Unlisted”, then paste the link here.": "YouTube पर “Unlisted” करके अपलोड करें, फिर लिंक यहाँ डालें।",
-    "We could not find that city. Please pick a real city from the suggestions.": "वह शहर नहीं मिला। कृपया सुझावों में से कोई असली शहर चुनें।",
+    "We could not find that city. Please pick a real city (about 20,000 people or more) from the suggestions.": "वह शहर नहीं मिला। कृपया सुझावों में से कोई असली शहर चुनें (लगभग 20,000 या ज़्यादा आबादी)।",
     "Could not check your city. Please check your internet and try again.": "शहर जाँच नहीं हो सका। इंटरनेट देखकर फिर कोशिश करें।",
     "Please paste a YouTube link (youtube.com or youtu.be).": "कृपया YouTube का लिंक डालें (youtube.com या youtu.be)।",
     "Demo video": "डेमो वीडियो",
