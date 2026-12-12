@@ -161,6 +161,8 @@ body[data-stage="dashboard"] header{display:none}
 body[data-stage="dashboard"] .wrap{padding-top:68px}
 .timer{margin-top:10px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px}
 .clock{font:700 52px "Baloo 2",sans-serif;color:var(--indigo);line-height:1.1;margin:4px 0 8px}
+.why{background:rgba(245,184,46,.18);border-radius:12px;padding:10px 14px;margin:8px 0}
+.why p{margin:2px 0;color:var(--ink)}
 .foot{margin-top:28px;padding-bottom:70px;color:var(--muted);font-size:15px}
 .foot a{color:var(--indigo)}
 .fb-circle{position:fixed;right:18px;bottom:22px;width:72px;height:72px;border-radius:50%;border:0;background:var(--btn);color:var(--btn-text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:500 12px "Hind",sans-serif;line-height:1.1;cursor:pointer;z-index:50;box-shadow:0 4px 14px rgba(30,27,58,.28)}
@@ -327,6 +329,16 @@ body[data-stage="dashboard"] .wrap{padding-top:68px}
     <input id="invLink" readonly aria-label="Your invite link">
     <div class="actions"><button type="button" class="btn ghost" id="invCopy">Copy link</button><a class="btn ghost" id="invWa" target="_blank" rel="noopener">Share on WhatsApp</a></div>
     <p class="msg" id="comMsg" role="status"></p>
+    <h3 class="blk-h">Groups</h3>
+    <p class="sub">Join a campus or community group with an invite code, or start your own. Then filter Explore by group.</p>
+    <div id="grpList"></div>
+    <div class="reqform">
+      <input id="gCode" maxlength="12" placeholder="Invite code" aria-label="Invite code">
+      <button type="button" class="btn ghost" id="gJoin">Join group</button>
+      <input id="gName" maxlength="60" placeholder="New group name, for example: Jaipur College" aria-label="Group name">
+      <button type="button" class="btn ghost" id="gCreate">Create group</button>
+      <p class="msg" id="gMsg" role="status"></p>
+    </div>
     <h3 class="blk-h">Wish board</h3>
     <p class="sub">Tell everyone what you want to learn. Someone may offer to teach you.</p>
     <div class="reqform">
@@ -357,6 +369,7 @@ body[data-stage="dashboard"] .wrap{padding-top:68px}
       <input id="xSearch" type="search" placeholder="Search by name or skill" aria-label="Search members">
       <select id="xCity" aria-label="Filter by city"><option value="">All cities</option></select>
       <select id="xLevel" aria-label="Filter by teaching level"><option value="">Any teaching level</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="expert">Expert</option></select>
+      <select id="xGroup" aria-label="Filter by group"><option value="">All members</option></select>
       <label class="chk"><input type="checkbox" id="xFav"> Saved only</label>
     </div></details>
     <div id="exList"></div>
@@ -719,6 +732,16 @@ async function loadMatches(me) {
   refCount = rf.error ? 0 : rf.data.length;
   var ws = await sb.from("wishes").select("*").eq("status", "open").order("created_at", { ascending: false }).limit(100);
   wishes = ws.error ? [] : ws.data;
+  var gr = await sb.from("community_groups").select("*");
+  groups = gr.error ? [] : gr.data;
+  var gm = await sb.from("community_members").select("group_id,user_id");
+  groupMembers = gm.error ? [] : gm.data;
+  var sm = await sb.from("session_marks").select("request_id,outcome");
+  myMarks = {};
+  if (!sm.error) sm.data.forEach(function (x) { myMarks[x.request_id] = x.outcome; });
+  var rl = await sb.rpc("reliability");
+  reliab = {};
+  if (!rl.error) rl.data.forEach(function (x) { reliab[x.user_id] = x; });
   var rq = await sb.from("requests").select("*").order("created_at", { ascending: false });
   if (rq.error) { $("reqSub").textContent = "Could not load requests. " + rq.error.message; return; }
   reqs = rq.data;
@@ -812,6 +835,9 @@ function levelTags(d, p) {
   if (p.teach_level) tagSpan(row, LEVELNAME[p.teach_level] + " teacher");
   if (p.learn_level) tagSpan(row, LEVELNAME[p.learn_level] + " learner");
   if (p.email_verified) tagSpan(row, "Email verified");
+  var rv = reliab[p.id];
+  if (rv && rv.done + rv.no_show >= 2) tagSpan(row, "Shows up: " + rv.done + " of " + (rv.done + rv.no_show));
+  if (p.id) sharedGroups(p.id).forEach(function (n) { tagSpan(row, "Group: " + n); });
   if (row.children.length) d.appendChild(row);
 }
 function personTools(d, p) {
@@ -889,9 +915,11 @@ function renderBlocked() {
 function renderExplore() {
   var arr = (lastAll || []).filter(function (p) { return !blockedIds[p.id]; });
   fillCityMenu($("xCity"), arr);
+  fillGroupMenu();
   var q = $("xSearch").value.trim().toLowerCase(), c = $("xCity").value, lv = $("xLevel").value, fo = $("xFav").checked;
   arr = arr.filter(function (p) {
     if (c && (p.city || "").trim().toLowerCase() !== c) return false;
+    if ($("xGroup").value && !groupMembers.some(function (x) { return x.group_id === $("xGroup").value && x.user_id === p.id; })) return false;
     if (lv && p.teach_level !== lv) return false;
     if (fo && !favIds[p.id]) return false;
     return !q || [p.name, p.can_teach, p.wants_to_learn].join(" ").toLowerCase().indexOf(q) > -1;
@@ -909,6 +937,90 @@ function fmtWhen(v) { return new Date(v).toLocaleString("en-IN", { weekday: "sho
 function fmtDate(v) { return new Date(v).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); }
 function localNow() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); }
 function icsStamp(d) { return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); }
+
+var groups = [], groupMembers = [], reliab = {}, myMarks = {};
+function sharedGroups(pid) {
+  var mine = {};
+  groupMembers.forEach(function (x) { if (x.user_id === currentUser.id) mine[x.group_id] = 1; });
+  return groups.filter(function (g) {
+    return mine[g.id] && groupMembers.some(function (x) { return x.group_id === g.id && x.user_id === pid; });
+  }).map(function (g) { return g.name; });
+}
+function rawItems(s) { return String(s || "").split(/\s+and\s+|[,;\n\/&]+/i).map(function (x) { return x.trim(); }).filter(Boolean); }
+function firstHit(A, B) {
+  for (var i = 0; i < A.length; i++) {
+    var ta = toks(A[i]);
+    if (!ta.length) continue;
+    for (var j = 0; j < B.length; j++) {
+      var tb = toks(B[j]);
+      if (tb.length && (subset(ta, tb) || subset(tb, ta))) return A[i];
+    }
+  }
+  return "";
+}
+function whyBox(d, me, p) {
+  var rs = [], a = firstHit(rawItems(me.can_teach), rawItems(p.wants_to_learn)), b = firstHit(rawItems(p.can_teach), rawItems(me.wants_to_learn));
+  if (a) rs.push("You teach " + a + " and they want to learn it");
+  if (b) rs.push("They teach " + b + " and you want to learn it");
+  var c1 = (me.city || (myProfile && myProfile.city) || "").trim().toLowerCase();
+  if (c1 && c1 === (p.city || "").trim().toLowerCase()) rs.push("You are both in " + p.city.trim());
+  if (!rs.length) return;
+  var box = document.createElement("div");
+  box.className = "why";
+  var h = document.createElement("b");
+  h.textContent = "Why you match";
+  box.appendChild(h);
+  rs.forEach(function (t) { line(box, "• " + t); });
+  d.appendChild(box);
+}
+function makeSessionMark(parent, q) {
+  var mine = myMarks[q.id];
+  if (mine) { line(parent, mine === "done" ? "You marked: session happened." : "You marked: they did not show up.").className = "status"; return; }
+  var row = document.createElement("div");
+  row.className = "actions";
+  function mark(outcome) {
+    return async function () {
+      if (outcome === "no_show" && !confirm("Mark that they did not show up?")) return;
+      var r = await sb.from("session_marks").insert({ request_id: q.id, marker_id: currentUser.id, outcome: outcome });
+      if (!r.error) loadMatches(lastMe);
+    };
+  }
+  addButton(row, "Session happened", "ghost", mark("done"));
+  addButton(row, "They did not show up", "ghost", mark("no_show"));
+  parent.appendChild(row);
+}
+function fillGroupMenu() {
+  var sel = $("xGroup"), cur = sel.value;
+  sel.textContent = "";
+  var all = document.createElement("option");
+  all.value = "";
+  all.textContent = "All members";
+  sel.appendChild(all);
+  groups.forEach(function (g) {
+    var o = document.createElement("option");
+    o.value = g.id;
+    o.textContent = g.name;
+    sel.appendChild(o);
+  });
+  sel.value = cur;
+}
+function renderGroups() {
+  var box = $("grpList");
+  box.textContent = "";
+  if (!groups.length) { line(box, "You are not in a group yet."); return; }
+  groups.forEach(function (g) {
+    var d = document.createElement("div"), n = groupMembers.filter(function (x) { return x.group_id === g.id; }).length;
+    d.className = "person";
+    line(d, g.name, "h3");
+    line(d, n + (n === 1 ? " member" : " members") + " · Invite code: " + g.code);
+    addButton(d, "Leave group", "ghost", async function () {
+      if (!confirm("Leave " + g.name + "?")) return;
+      var r = await sb.from("community_members").delete().eq("group_id", g.id).eq("user_id", currentUser.id);
+      if (!r.error) loadMatches(lastMe);
+    });
+    box.appendChild(d);
+  });
+}
 
 function makeTimer(parent) {
   var wrap = document.createElement("div"), box = document.createElement("div");
@@ -1168,6 +1280,7 @@ function renderCommunity() {
   $("invSub").textContent = refCount >= 3 ? "You are a Community builder! Friends who joined: " + refCount
     : "Friends who joined with your link: " + refCount + ". Invite 3 to earn the Community builder badge.";
   renderChallenges();
+  renderGroups();
   drawCard();
   renderWishes();
 }
@@ -1581,6 +1694,7 @@ function renderMatches(me, all) {
     if (m.p.availability && m.p.availability.length) line(d, "Free: " + slotNames(m.p.availability));
     var cs = commonSlots(me, m.p);
     if (cs.length) line(d, "You are both free: " + slotNames(cs)).className = "common";
+    whyBox(d, me, m.p);
     var q = activeWith(m.p.id);
     if (!q) makeRequestForm(d, m.p);
     else if (q.status === "accepted") line(d, "Swap accepted. See Swap requests below.").className = "status";
@@ -1636,6 +1750,7 @@ function renderRequests() {
       makeReview(d, q, otherId);
       makeSchedule(d, q, otherId);
       makeTimer(d);
+      makeSessionMark(d, q);
       makeJournalForm(d, q, otherId);
     } else {
       line(d, "Declined", "span").className = "tag soft";
@@ -1736,6 +1851,22 @@ $("tabExplore").addEventListener("click", function () { setTab("explore"); });
 $("tabJournal").addEventListener("click", function () { setTab("journal"); });
 $("tabCommunity").addEventListener("click", function () { setTab("community"); });
 $("tabSettings").addEventListener("click", function () { setTab("settings"); });
+$("gJoin").addEventListener("click", async function () {
+  var c = $("gCode").value.trim();
+  if (!c) { say($("gMsg"), "Type the invite code first.", "err"); return; }
+  var r = await sb.rpc("join_group", { invite: c });
+  if (r.error) { say($("gMsg"), r.error.message, "err"); return; }
+  $("gCode").value = "";
+  say($("gMsg"), "You joined " + r.data + ".", "ok");
+  loadMatches(lastMe);
+});
+$("gCreate").addEventListener("click", async function () {
+  var r = await sb.rpc("create_group", { gname: $("gName").value });
+  if (r.error) { say($("gMsg"), r.error.message, "err"); return; }
+  $("gName").value = "";
+  say($("gMsg"), "Group created. Share the invite code " + r.data + " with your friends.", "ok");
+  loadMatches(lastMe);
+});
 $("burger").addEventListener("click", function () { drawer(!$("drawer").classList.contains("open")); });
 $("dwX").addEventListener("click", function () { drawer(false); $("burger").focus(); });
 $("scrim").addEventListener("click", function () { drawer(false); });
@@ -1796,7 +1927,7 @@ $("wPost").addEventListener("click", async function () {
   loadMatches(lastMe);
 });
 $("certBtn").addEventListener("click", downloadCert);
-["xSearch", "xCity", "xLevel", "xFav"].forEach(function (id) { $(id).addEventListener("input", renderExplore); });
+["xSearch", "xCity", "xLevel", "xGroup", "xFav"].forEach(function (id) { $(id).addEventListener("input", renderExplore); });
 $("pwBtn").addEventListener("click", function () { showRecovery(true); });
 $("recCancel").addEventListener("click", function () { $("recView").hidden = true; show(currentUser); });
 
