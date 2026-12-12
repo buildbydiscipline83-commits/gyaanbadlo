@@ -148,6 +148,38 @@ details p{margin:10px 0 0;color:var(--muted)}
 @media (max-width:900px){.peek{grid-template-columns:1fr}.trust{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:700px){.mcta{display:block;position:fixed;left:16px;right:104px;bottom:22px;z-index:45;text-align:center;background:var(--btn);color:var(--btn-text);border-radius:999px;padding:14px;font:500 17px "Hind",sans-serif;text-decoration:none}}
 @media (max-width:520px){.trust{grid-template-columns:1fr}}
+
+section{padding:72px 0}
+h2{font-size:clamp(28px,4vw,38px);margin-bottom:10px}
+.lead{margin-bottom:36px}
+.hero{padding:40px 0 80px}
+.hero p{max-width:28em}
+nav{gap:22px}
+.steps{gap:22px}
+.steps li{border:1px solid var(--line);border-radius:20px;background:var(--card);padding:26px}
+.steps li::before{content:none}
+.steps small{display:block;margin:16px 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.steps h3{margin:0 0 6px;font-size:22px}
+.who{gap:20px}
+.who>div{display:flex;gap:18px;align-items:flex-start;border:1px solid var(--line);border-left:1px solid var(--line);border-radius:20px;background:var(--card);padding:22px}
+.who .t{border:0;padding:0}
+.ti svg{display:block}
+.pairs{gap:12px}
+.pair{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:999px}
+.pair b{display:inline;font-size:18px}
+.pair .sw{flex:none;color:var(--marigold)}
+.pair span{margin-left:0}
+#peek,#safe{background:rgba(245,184,46,.12);border-radius:32px;padding:56px 40px;margin:24px 0}
+.allskills summary{cursor:pointer;display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 20px;font-weight:500;color:var(--indigo);margin:14px 0 0;list-style:none}
+.allskills summary::-webkit-details-marker{display:none}
+.allskills[open] summary{margin-bottom:6px}
+@media (max-width:700px){
+  section{padding:52px 0}
+  #peek,#safe{padding:36px 22px;border-radius:24px}
+  .fb-circle{width:54px;height:54px}
+  .fb-circle span{display:none}
+  .mcta{right:84px}
+}
 </style>
 <link rel="canonical" href="https://gyaanbadlo.vercel.app/">
 <meta property="og:type" content="website">
@@ -163,12 +195,21 @@ details p{margin:10px 0 0;color:var(--muted)}
 <link rel="icon" href="icon-192.png">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
+  <symbol id="i-brief" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+</svg>
 <div class="wrap">
   <header>
     <a class="logo" href="#top">Gyaan<span>Badlo</span></a>
     <nav>
       <a class="plain" href="#how">How it works</a>
-      <a class="plain" href="#who">Who it’s for</a>
+      <a class="plain" href="#safe">Safety</a>
       <a class="plain" href="#faq">Questions</a>
       <a class="btn small" href="app.html">Log in</a>
     </nav>
@@ -228,9 +269,9 @@ details p{margin:10px 0 0;color:var(--muted)}
       <h2 id="how-h">How it works</h2>
       <p class="lead">Three steps from signing up to your first lesson.</p>
       <ol class="steps">
-        <li><h3>Add your skills</h3><p>Write what you can teach and what you want to learn. Hindi words are fine too.</p></li>
-        <li><h3>Get matched</h3><p>We show people whose skills fit yours. A perfect swap means you can each teach the other.</p></li>
-        <li><h3>Request and swap</h3><p>Send a short message and a time. When they accept, you both get a free video room.</p></li>
+        <li><span class="ti"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-user"/></svg></span><small>Step 1</small><h3>Add your skills</h3><p>Write what you can teach and what you want to learn. Hindi words are fine too.</p></li>
+        <li><span class="ti"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-heart"/></svg></span><small>Step 2</small><h3>Get matched</h3><p>We show people whose skills fit yours. A perfect swap means you can each teach the other.</p></li>
+        <li><span class="ti"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-repeat"/></svg></span><small>Step 3</small><h3>Request and swap</h3><p>Send a short message and a time. When they accept, you both get a free video room.</p></li>
       </ol>
     </section>
 
@@ -245,17 +286,17 @@ details p{margin:10px 0 0;color:var(--muted)}
       <h2 id="ex-h">Swaps people could make</h2>
       <p class="lead">Everyone knows something someone else wants to learn.</p>
       <div class="pairs">
-        <div class="pair"><b>Spoken English</b><i>⇄</i><span>Guitar basics</span></div>
-        <div class="pair"><b>Resume review</b><i>⇄</i><span>Photo editing</span></div>
-        <div class="pair"><b>Yoga</b><i>⇄</i><span>Basic coding</span></div>
-        <div class="pair"><b>Class 10 Maths</b><i>⇄</i><span>Home cooking</span></div>
-        <div class="pair"><b>Classical dance</b><i>⇄</i><span>Singing</span></div>
-        <div class="pair"><b>Excel</b><i>⇄</i><span>Hindi</span></div>
+        <div class="pair"><b>Spoken English</b><svg class="sw" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-repeat"/></svg><span>Guitar basics</span></div>
+        <div class="pair"><b>Resume review</b><svg class="sw" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-repeat"/></svg><span>Photo editing</span></div>
+        <div class="pair"><b>Yoga</b><svg class="sw" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-repeat"/></svg><span>Basic coding</span></div>
+        <div class="pair"><b>Class 10 Maths</b><svg class="sw" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-repeat"/></svg><span>Home cooking</span></div>
+        <div class="pair"><b>Classical dance</b><svg class="sw" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-repeat"/></svg><span>Singing</span></div>
+        <div class="pair"><b>Excel</b><svg class="sw" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-repeat"/></svg><span>Hindi</span></div>
       </div>
       <h3 class="all-h">Every skill counts</h3>
       <p class="lead">Search ideas below. Your skill is not here? Type it in your own words when you sign up, and we will still look for a match.</p>
       <input id="skillSearch" type="search" placeholder="Search skills, like guitar or Excel" aria-label="Search skills">
-      <div id="skills"></div>
+      <details class="allskills" id="allSkills"><summary>Browse all skills</summary><div id="skills"></div></details>
       <p class="nosk" id="noSkill" hidden>No idea matches that word, but you can still add it as your own skill when you sign up.</p>
     </section>
 
@@ -263,10 +304,10 @@ details p{margin:10px 0 0;color:var(--muted)}
       <h2 id="who-h">Who it’s for</h2>
       <p class="lead">Anyone with something to share and something to learn.</p>
       <div class="who">
-        <div><h3>Students</h3><p>Pick up a new skill without paying for a course.</p></div>
-        <div><h3>Homemakers and retired people</h3><p>Share what you have learned over the years and meet new people.</p></div>
-        <div><h3>Job seekers</h3><p>Swap interview practice and resume feedback with someone in the same boat.</p></div>
-        <div><h3>Hobbyists</h3><p>Trade guitar for photography, or cooking for a language.</p></div>
+        <div><span class="ti"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-cap"/></svg></span><div class="t"><h3>Students</h3><p>Pick up a new skill without paying for a course.</p></div></div>
+        <div><span class="ti"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-home"/></svg></span><div class="t"><h3>Homemakers and retired people</h3><p>Share what you have learned over the years and meet new people.</p></div></div>
+        <div><span class="ti"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-brief"/></svg></span><div class="t"><h3>Job seekers</h3><p>Swap interview practice and resume feedback with someone in the same boat.</p></div></div>
+        <div><span class="ti"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-music"/></svg></span><div class="t"><h3>Hobbyists</h3><p>Trade guitar for photography, or cooking for a language.</p></div></div>
       </div>
     </section>
 
@@ -365,6 +406,7 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   var none = document.getElementById("noSkill");
   document.getElementById("skillSearch").addEventListener("input", function () {
     var q = this.value.trim().toLowerCase();
+    if (q) document.getElementById("allSkills").open = true;
     var any = false;
     groups.forEach(function (g) {
       var seen = false;
