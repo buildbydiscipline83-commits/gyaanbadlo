@@ -180,6 +180,32 @@ nav{gap:22px}
   .fb-circle span{display:none}
   .mcta{right:84px}
 }
+
+.swapfx{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:12px 16px;margin:0 0 24px}
+.swapfx svg{display:block;max-width:640px;margin:0 auto}
+.tok{opacity:0}
+.t1{animation:goR 6s ease-in-out infinite}
+.t2{animation:goL 6s ease-in-out infinite}
+.heart{transform-origin:320px 85px;opacity:0;animation:beat 6s ease-in-out infinite}
+@keyframes goR{0%{transform:translate(110px,56px);opacity:0}12%{opacity:1}45%{transform:translate(440px,56px);opacity:1}55%,100%{transform:translate(440px,56px);opacity:0}}
+@keyframes goL{0%,10%{transform:translate(440px,114px);opacity:0}22%{opacity:1}55%{transform:translate(110px,114px);opacity:1}65%,100%{transform:translate(110px,114px);opacity:0}}
+@keyframes beat{0%,62%{transform:scale(0);opacity:0}74%{transform:scale(1.25);opacity:1}86%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}
+.ticker{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.tick{display:flex;gap:12px;width:max-content;animation:tick 50s linear infinite}
+.ticker:hover .tick{animation-play-state:paused}
+.tick span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 18px;white-space:nowrap}
+@keyframes tick{to{transform:translateX(-50%)}}
+.hero{position:relative}
+.blob{position:absolute;border-radius:50%;z-index:-1;animation:float 9s ease-in-out infinite}
+.b1{width:130px;height:130px;background:rgba(245,184,46,.35);top:10px;right:6%}
+.b2{width:84px;height:84px;background:rgba(43,42,111,.12);bottom:40px;left:-10px;animation-delay:-4s}
+@keyframes float{50%{transform:translateY(-16px)}}
+@media (prefers-reduced-motion:reduce){
+  .t1,.t2,.heart,.tick,.blob{animation:none}
+  .t1{transform:translate(260px,56px);opacity:1}
+  .t2{transform:translate(290px,114px);opacity:1}
+  .heart{opacity:1}
+}
 </style>
 <link rel="canonical" href="https://gyaanbadlo.vercel.app/">
 <meta property="og:type" content="website">
@@ -216,7 +242,7 @@ nav{gap:22px}
   </header>
 
   <main id="top">
-    <div class="hero">
+    <div class="hero"><span class="blob b1" aria-hidden="true"></span><span class="blob b2" aria-hidden="true"></span>
       <div>
         <h1>Teach one skill. Learn another.
           <span class="hi">कुछ सिखाओ, कुछ सीखो</span>
@@ -234,6 +260,8 @@ nav{gap:22px}
         <div class="bubble b2"><b id="n2">Priya</b><span id="t2">Yes! And I want to learn Hindi. Let’s swap.</span></div>
       </div>
     </div>
+
+    <div class="ticker" aria-hidden="true"><div class="tick" id="tick"></div></div>
 
     <section id="peek" class="rv" aria-labelledby="pk-h">
       <div class="peek">
@@ -268,6 +296,18 @@ nav{gap:22px}
     <section id="how" aria-labelledby="how-h">
       <h2 id="how-h">How it works</h2>
       <p class="lead">Three steps from signing up to your first lesson.</p>
+<div class="swapfx" aria-hidden="true">
+        <svg viewBox="0 0 640 170" width="100%" focusable="false">
+          <line x1="130" y1="85" x2="510" y2="85" stroke="#E4DFD0" stroke-width="3" stroke-dasharray="6 8"/>
+          <circle cx="80" cy="85" r="44" fill="#2B2A6F"/>
+          <text x="80" y="98" text-anchor="middle" font-size="38" font-weight="700" fill="#FFFFFF" font-family="Baloo 2, sans-serif">R</text>
+          <circle cx="560" cy="85" r="44" fill="#F5B82E"/>
+          <text x="560" y="98" text-anchor="middle" font-size="38" font-weight="700" fill="#1E1B3A" font-family="Baloo 2, sans-serif">P</text>
+          <g class="tok t1"><rect x="0" y="-18" width="92" height="36" rx="18" fill="#2B2A6F"/><text x="46" y="6" text-anchor="middle" font-size="18" fill="#FFFFFF" font-family="Hind, sans-serif">Hindi</text></g>
+          <g class="tok t2"><rect x="0" y="-18" width="92" height="36" rx="18" fill="#F5B82E"/><text x="46" y="6" text-anchor="middle" font-size="18" fill="#1E1B3A" font-family="Hind, sans-serif">Excel</text></g>
+          <g class="heart"><path transform="translate(296,61) scale(1.9)" fill="#F5B82E" stroke="#2B2A6F" stroke-width="1.2" d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></g>
+        </svg>
+      </div>
       <ol class="steps">
         <li><span class="ti"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-user"/></svg></span><small>Step 1</small><h3>Add your skills</h3><p>Write what you can teach and what you want to learn. Hindi words are fine too.</p></li>
         <li><span class="ti"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-heart"/></svg></span><small>Step 2</small><h3>Get matched</h3><p>We show people whose skills fit yours. A perfect swap means you can each teach the other.</p></li>
@@ -513,6 +553,13 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       }).catch(function () { res.textContent = "Could not check right now. Please try again."; });
     }, 400);
   });
+})();
+</script>
+<script>
+(function () {
+  var skills = ["Hindi", "Excel", "Guitar", "Yoga", "Spoken English", "Cooking", "Photography", "Python", "Dance", "Singing", "Maths", "Resume review", "Drawing", "Public speaking", "Video editing", "Chess"];
+  var t = document.getElementById("tick");
+  for (var k = 0; k < 2; k++) skills.forEach(function (s) { var e = document.createElement("span"); e.textContent = s; t.appendChild(e); });
 })();
 </script>
 <script src="pwa.js"></script>

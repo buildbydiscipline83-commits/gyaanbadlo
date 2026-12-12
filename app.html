@@ -1522,6 +1522,25 @@ function fold(parent, title) {
   parent.appendChild(det);
   return body;
 }
+function confetti() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var c = document.createElement("canvas");
+  c.setAttribute("aria-hidden", "true");
+  c.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:80";
+  c.width = innerWidth;
+  c.height = innerHeight;
+  document.body.appendChild(c);
+  var g = c.getContext("2d"), cols = ["#F5B82E", "#2B2A6F", "#FFFFFF", "#E8594E", "#4CAF93"], ps = [], t0 = performance.now();
+  for (var i = 0; i < 90; i++) ps.push({ x: c.width / 2 + (Math.random() - 0.5) * 200, y: c.height * 0.35, vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 12 - 4, s: 6 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, col: cols[i % cols.length] });
+  (function frame(t) {
+    g.clearRect(0, 0, c.width, c.height);
+    ps.forEach(function (p) {
+      p.vy += 0.35; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.col; g.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * 0.6); g.restore();
+    });
+    if (t - t0 < 2200) requestAnimationFrame(frame); else c.remove();
+  })(t0);
+}
 function setAvatar(el, url, name) {
   el.textContent = "";
   if (url) {
@@ -1780,6 +1799,7 @@ function renderMatches(me, all) {
 async function reply(q, status) {
   var r = await sb.from("requests").update({ status: status }).eq("id", q.id);
   if (r.error) { $("reqSub").textContent = "Could not update. " + r.error.message; return; }
+  if (status === "accepted") confetti();
   loadMatches(lastMe);
 }
 
@@ -1889,6 +1909,7 @@ $("profileForm").addEventListener("submit", async function (e) {
   if (r.error) say($("profMsg"), "Could not save. " + r.error.message, "err");
   else {
     say($("profMsg"), "Saved! Your profile is ready.", "ok");
+    confetti();
     setTimeout(async function () { await show(currentUser); if (!$("matchView").hidden) $("matchView").scrollIntoView({ behavior: "smooth" }); }, 600);
     loadMatches({ can_teach: $("teach").value, wants_to_learn: $("learn").value, availability: slots() });
   }
