@@ -401,6 +401,7 @@
     [/^• They teach (.+) and you want to learn it$/, function (m) { return "• वे " + m[1] + " सिखाते हैं और आप सीखना चाहते हैं"; }],
     [/^• You are both in (.+)$/, function (m) { return "• आप दोनों " + m[1] + " में हैं"; }],
     [/^(\d+) members? · Invite code: (.+)$/, function (m) { return m[1] + " सदस्य · इनवाइट कोड: " + m[2]; }],
+    [/^Namaste, (.*)$/, function (m) { return "नमस्ते, " + m[1]; }],
     [/^(\d+) swaps?$/, function (m) { return m[1] + " स्वैप"; }],
     [/^From (.+)$/, function (m) { return m[1] + " की ओर से"; }],
     [/^To (.+)$/, function (m) { return m[1] + " को"; }]
