@@ -227,6 +227,16 @@ nav{gap:22px}
 @keyframes l3{0%,52%{background:var(--line)}58%,92%{background:var(--marigold)}100%{background:var(--line)}}
 @keyframes l4{0%,78%{background:var(--line)}84%,92%{background:var(--marigold)}100%{background:var(--line)}}
 @media (prefers-reduced-motion:reduce){.ring,.tm,.track i,.lc{animation:none}.track i{width:100%}.lc{background:var(--marigold)}.ring{opacity:0}}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle at 8% 10%,rgba(245,184,46,.24),transparent 32%),radial-gradient(circle at 94% 30%,rgba(43,42,111,.10),transparent 34%),radial-gradient(circle at 40% 100%,rgba(245,184,46,.16),transparent 38%),radial-gradient(rgba(43,42,111,.07) 1.2px,transparent 1.3px);background-size:auto,auto,auto,22px 22px}
+.hero::after{content:"";position:absolute;inset:-20px -40px auto auto;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(245,184,46,.22),transparent 65%);z-index:-1}
+#session{background:linear-gradient(120deg,rgba(43,42,111,.07),rgba(245,184,46,.14));border-radius:32px;padding:56px 40px;margin:24px 0}
+#grow{background:linear-gradient(120deg,rgba(245,184,46,.16),rgba(43,42,111,.07));border-radius:32px;padding:56px 40px;margin:24px 0}
+#demand{background-image:radial-gradient(rgba(43,42,111,.09) 1.4px,transparent 1.5px);background-size:18px 18px;border-radius:32px;padding:56px 40px;margin:24px 0;border:1px dashed var(--line)}
+.band{background:radial-gradient(circle at 10% 20%,rgba(245,184,46,.38),transparent 30%),radial-gradient(circle at 92% 85%,rgba(255,255,255,.14),transparent 32%),#2B2A6F}
+.steps li:nth-child(1){background:linear-gradient(180deg,#fff,#FFF6DE)}
+.steps li:nth-child(2){background:linear-gradient(180deg,#fff,#EFEEFF)}
+.steps li:nth-child(3){background:linear-gradient(180deg,#fff,#E6F6EF)}
+@media (max-width:700px){#session,#grow,#demand{padding:36px 22px;border-radius:24px}}
 </style>
 <link rel="canonical" href="https://gyaanbadlo.vercel.app/">
 <meta property="og:type" content="website">

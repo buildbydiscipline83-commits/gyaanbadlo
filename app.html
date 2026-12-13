@@ -201,6 +201,20 @@ body[data-stage="dashboard"]{background:radial-gradient(circle at 92% 0%,rgba(24
 .ci.ok{background:var(--marigold)}
 .vplay{display:block;width:100%;max-height:360px;border-radius:14px;background:#000;margin:6px 0}
 .demo .actions{margin:6px 0}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle at 8% 10%,rgba(245,184,46,.24),transparent 32%),radial-gradient(circle at 94% 30%,rgba(43,42,111,.10),transparent 34%),radial-gradient(circle at 40% 100%,rgba(245,184,46,.16),transparent 38%),radial-gradient(rgba(43,42,111,.07) 1.2px,transparent 1.3px);background-size:auto,auto,auto,22px 22px}
+#matchView{background:linear-gradient(180deg,#FFFEF9,#FFF6DE)}
+#reqView{background:linear-gradient(180deg,#FCFBFF,#EFEEFF)}
+#exploreView{background:linear-gradient(180deg,#FBFFFD,#E6F6EF)}
+#journalView{background:repeating-linear-gradient(180deg,#FFFEFA 0,#FFFEFA 33px,#F1E8D2 33px,#F1E8D2 34px)}
+#communityView{background:linear-gradient(180deg,#FFFBFD,#FAECF5)}
+#dashBar{background:linear-gradient(135deg,#FFFBEF,#FCE9B8)}
+#profileView,#termsView,#verifyView,#suspView,#recView{background:linear-gradient(180deg,#FFFEFB,#FFF5DD)}
+.vbanner{background-image:radial-gradient(rgba(43,42,111,.10) 1.5px,transparent 1.6px),linear-gradient(120deg,#FDF1D5,#FBE3A6);background-size:16px 16px,auto}
+#reqView .vbanner{background-image:radial-gradient(rgba(43,42,111,.10) 1.5px,transparent 1.6px),linear-gradient(120deg,#E8E6FF,#D7D4FA)}
+#exploreView .vbanner{background-image:radial-gradient(rgba(43,42,111,.10) 1.5px,transparent 1.6px),linear-gradient(120deg,#DDF3EA,#C4E9DA)}
+#communityView .vbanner{background-image:radial-gradient(rgba(43,42,111,.10) 1.5px,transparent 1.6px),linear-gradient(120deg,#F9E1EE,#F3CBE0)}
+.brandside{background-image:radial-gradient(circle at 85% 12%,rgba(245,184,46,.35),transparent 30%),radial-gradient(circle at 10% 95%,rgba(255,255,255,.12),transparent 32%)}
+.drawer{background-image:radial-gradient(circle at 100% 0%,rgba(245,184,46,.35),transparent 40%)}
 .foot{margin-top:28px;padding-bottom:70px;color:var(--muted);font-size:15px}
 .foot a{color:var(--indigo)}
 .fb-circle{position:fixed;right:18px;bottom:22px;width:72px;height:72px;border-radius:50%;border:0;background:var(--btn);color:var(--btn-text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:500 12px "Hind",sans-serif;line-height:1.1;cursor:pointer;z-index:50;box-shadow:0 4px 14px rgba(30,27,58,.28)}
@@ -328,7 +342,7 @@ body[data-stage="dashboard"]{background:radial-gradient(circle at 92% 0%,rgba(24
       <div><label for="learn">What do you want to learn?</label><input id="learn" required placeholder="For example: Excel, spoken English"></div>
       <div><label for="bio">Short bio (optional)</label><input id="bio" maxlength="300" placeholder="One or two lines about you"></div>
       <div class="demo"><label>Demo video (optional)</label>
-        <p class="note">Upload a short video of what you will teach. Up to 60 seconds and 25 MB. Record in 720p to keep it small.</p>
+        <p class="note">Upload a short video of what you will teach. Any video up to 1 minute works. Big videos are shrunk automatically.</p>
         <div class="actions"><button type="button" class="btn ghost" id="demoBtn">Upload demo video</button><button type="button" class="btn ghost" id="demoDel" hidden>Remove video</button></div>
         <input id="demoFile" type="file" accept="video/mp4,video/webm,video/quicktime" hidden>
         <video id="demoPrev" class="vplay" controls playsinline preload="metadata" hidden></video>
@@ -1640,6 +1654,48 @@ function showDemo(path) {
   $("demoDel").hidden = !demoPath;
   $("demoBtn").textContent = demoPath ? "Replace demo video" : "Upload demo video";
 }
+function extFromType(t) { return t === "video/webm" ? "webm" : t === "video/quicktime" ? "mov" : t === "video/mp4" ? "mp4" : ""; }
+function compressVideo(file, onTick) {
+  return new Promise(function (resolve, reject) {
+    if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { reject(new Error("unsupported")); return; }
+    var url = URL.createObjectURL(file), v = document.createElement("video"), done = false;
+    function fail(e) { if (done) return; done = true; URL.revokeObjectURL(url); reject(e || new Error("failed")); }
+    v.src = url;
+    v.playsInline = true;
+    v.preload = "auto";
+    v.onerror = function () { fail(new Error("unreadable")); };
+    v.onloadedmetadata = function () {
+      var sc = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight));
+      var cw = Math.max(2, Math.round(v.videoWidth * sc / 2) * 2), ch = Math.max(2, Math.round(v.videoHeight * sc / 2) * 2);
+      var c = document.createElement("canvas"), g = c.getContext("2d");
+      c.width = cw;
+      c.height = ch;
+      v.play().then(function () {
+        var stream = c.captureStream(30), cs = v.captureStream ? v.captureStream() : null;
+        if (cs) cs.getAudioTracks().forEach(function (t) { stream.addTrack(t); });
+        var mime = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"].filter(function (m) { return MediaRecorder.isTypeSupported(m); })[0];
+        if (!mime) { fail(new Error("no codec")); return; }
+        var rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 1500000, audioBitsPerSecond: 96000 }), chunks = [];
+        rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+        rec.onstop = function () {
+          if (done) return;
+          done = true;
+          URL.revokeObjectURL(url);
+          var base = mime.split(";")[0];
+          resolve({ blob: new Blob(chunks, { type: base }), ext: base === "video/mp4" ? "mp4" : "webm", type: base });
+        };
+        rec.start(1000);
+        (function draw() {
+          if (done) return;
+          g.drawImage(v, 0, 0, cw, ch);
+          onTick(v.currentTime);
+          if (v.ended || v.currentTime >= 59.8) { v.pause(); if (rec.state !== "inactive") rec.stop(); return; }
+          requestAnimationFrame(draw);
+        })();
+      }).catch(function () { fail(new Error("play blocked")); });
+    };
+  });
+}
 function videoDuration(file) {
   return new Promise(function (res) {
     var v = document.createElement("video"), u = URL.createObjectURL(file);
@@ -2070,18 +2126,27 @@ $("demoBtn").addEventListener("click", function () { $("demoFile").click(); });
 $("demoFile").addEventListener("change", async function () {
   var inp = this, f = inp.files[0], m = $("demoMsg");
   if (!f) return;
-  var ext = f.type === "video/webm" ? "webm" : f.type === "video/quicktime" ? "mov" : f.type === "video/mp4" ? "mp4" : "";
-  if (!ext) { say(m, "Please choose an MP4, WebM or MOV video.", "err"); inp.value = ""; return; }
-  if (f.size > 26214400) { say(m, "The video is too big. Please keep it under 25 MB.", "err"); inp.value = ""; return; }
+  function stopWith(msg) { say(m, msg, "err"); $("demoBtn").disabled = false; inp.value = ""; }
+  if (f.type && f.type.indexOf("video/") !== 0) { stopWith("Please choose a video file."); return; }
   var dur = await videoDuration(f);
-  if (!(dur > 0)) { say(m, "Could not read this video. Try another file.", "err"); inp.value = ""; return; }
-  if (dur > 61) { say(m, "The video is too long. Please keep it under 60 seconds.", "err"); inp.value = ""; return; }
-  say(m, "Uploading video… please wait.");
+  if (!(dur > 0)) { stopWith("Could not read this video. It may use a format your browser cannot play. Try another video."); return; }
+  if (!isFinite(dur)) dur = 61.5;
   $("demoBtn").disabled = true;
+  var blob = f, ext = extFromType(f.type), type = f.type;
+  if (f.size > 20971520 || dur > 61 || !ext) {
+    try {
+      var out = await compressVideo(f, function (t) { say(m, "Preparing your video… " + Math.floor(t) + "s of " + Math.floor(Math.min(dur, 60)) + "s. Keep this page open."); });
+      blob = out.blob; ext = out.ext; type = out.type;
+    } catch (e) {
+      if (!(ext && dur <= 61 && f.size <= 47185920)) { stopWith("Could not prepare this video. Please try another video or browser."); return; }
+    }
+  }
+  if (blob.size > 47185920) { stopWith("The video is still too big after shrinking. Please try a shorter one."); return; }
+  say(m, "Uploading video… please wait.");
   try {
     var path = currentUser.id + "/demo." + ext;
     if (demoPath && demoPath !== path) await sb.storage.from("demos").remove([demoPath]);
-    var up = await sb.storage.from("demos").upload(path, f, { upsert: true, contentType: f.type });
+    var up = await sb.storage.from("demos").upload(path, blob, { upsert: true, contentType: type });
     if (up.error) throw up.error;
     var r = await sb.from("profiles").upsert({ id: currentUser.id, demo_video_path: path });
     if (r.error) throw r.error;

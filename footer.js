@@ -2,7 +2,7 @@
   var INSTA = "https://www.instagram.com/ur.anuj16/";
   var css = document.createElement("style");
   css.textContent =
-    ".sf{background:#14132B;color:#D9D6EE;margin:40px 0 0;padding:48px 24px 120px;font:400 16px/1.6 'Hind',system-ui,sans-serif;border:0;display:block}" +
+    ".sf{background:radial-gradient(circle at 12% 0%,rgba(245,184,46,.16),transparent 38%),radial-gradient(circle at 90% 100%,rgba(185,182,255,.12),transparent 40%),#14132B;border-radius:36px 36px 0 0;color:#D9D6EE;margin:40px 0 0;padding:48px 24px 120px;font:400 16px/1.6 'Hind',system-ui,sans-serif;border:0;display:block}" +
     ".sf-in{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:1.5fr 1fr 1.2fr 1fr;gap:30px}" +
     ".sf h4{font:700 16px 'Baloo 2','Hind',sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#fff;margin:0 0 12px}" +
     ".sf ul{list-style:none;padding:0;margin:0}.sf li{margin:6px 0}.sf p{margin:6px 0}" +
