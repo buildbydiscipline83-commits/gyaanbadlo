@@ -197,8 +197,8 @@ nav{gap:22px}
 @keyframes tick{to{transform:translateX(-50%)}}
 .hero{position:relative}
 .blob{position:absolute;border-radius:50%;z-index:-1;animation:float 9s ease-in-out infinite}
-.b1{width:130px;height:130px;background:rgba(245,184,46,.35);top:10px;right:6%}
-.b2{width:84px;height:84px;background:rgba(43,42,111,.12);bottom:40px;left:-10px;animation-delay:-4s}
+.blob-a{width:130px;height:130px;background:rgba(245,184,46,.35);top:0;right:3%}
+.blob-b{width:84px;height:84px;background:rgba(43,42,111,.12);bottom:30px;right:38%;animation-delay:-4s}
 @keyframes float{50%{transform:translateY(-16px)}}
 @media (prefers-reduced-motion:reduce){
   .t1,.t2,.heart,.tick,.blob{animation:none}
@@ -206,6 +206,27 @@ nav{gap:22px}
   .t2{transform:translate(290px,114px);opacity:1}
   .heart{opacity:1}
 }
+
+.vcall{max-width:440px;margin:0 auto;width:100%}
+.ring{transform-box:fill-box;transform-origin:center;opacity:0;animation:pulse 2.4s ease-out infinite}
+.r2{animation-delay:1.2s}
+@keyframes pulse{0%{transform:scale(.85);opacity:.9}70%{transform:scale(1.3);opacity:0}100%{opacity:0}}
+.tm{animation:drain 9s linear infinite}
+@keyframes drain{from{stroke-dashoffset:0}to{stroke-dashoffset:163.4}}
+.levels{position:relative;display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:8px}
+.track{position:absolute;top:25px;left:12.5%;right:12.5%;height:6px;border-radius:99px;background:var(--line)}
+.track i{display:block;height:100%;width:0;border-radius:99px;background:var(--marigold);animation:fill 9s ease-in-out infinite}
+.lvl{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px}
+.lvl b{font:700 20px "Baloo 2",sans-serif;color:var(--indigo);margin-top:8px}
+.lvl small{color:var(--muted);font-size:15px}
+.lc{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 22px "Baloo 2",sans-serif;color:#1E1B3A;background:var(--line);border:4px solid var(--paper)}
+.c1{animation:l1 9s infinite}.c2{animation:l2 9s infinite}.c3{animation:l3 9s infinite}.c4{animation:l4 9s infinite}
+@keyframes fill{0%{width:0}85%{width:100%}92%{width:100%}100%{width:0}}
+@keyframes l1{0%,92%{background:var(--marigold)}100%{background:var(--line)}}
+@keyframes l2{0%,26%{background:var(--line)}32%,92%{background:var(--marigold)}100%{background:var(--line)}}
+@keyframes l3{0%,52%{background:var(--line)}58%,92%{background:var(--marigold)}100%{background:var(--line)}}
+@keyframes l4{0%,78%{background:var(--line)}84%,92%{background:var(--marigold)}100%{background:var(--line)}}
+@media (prefers-reduced-motion:reduce){.ring,.tm,.track i,.lc{animation:none}.track i{width:100%}.lc{background:var(--marigold)}.ring{opacity:0}}
 </style>
 <link rel="canonical" href="https://gyaanbadlo.vercel.app/">
 <meta property="og:type" content="website">
@@ -242,7 +263,7 @@ nav{gap:22px}
   </header>
 
   <main id="top">
-    <div class="hero"><span class="blob b1" aria-hidden="true"></span><span class="blob b2" aria-hidden="true"></span>
+    <div class="hero"><span class="blob blob-a" aria-hidden="true"></span><span class="blob blob-b" aria-hidden="true"></span>
       <div>
         <h1>Teach one skill. Learn another.
           <span class="hi">कुछ सिखाओ, कुछ सीखो</span>
@@ -315,6 +336,36 @@ nav{gap:22px}
       </ol>
     </section>
 
+    <section id="session" class="rv" aria-labelledby="se-h">
+      <div class="peek">
+        <div class="vcall" aria-hidden="true">
+          <svg viewBox="0 0 420 280" width="100%" focusable="false">
+            <rect x="10" y="10" width="400" height="260" rx="22" fill="#1E1B3A"/>
+            <rect x="30" y="34" width="170" height="150" rx="16" fill="#2B2A6F"/>
+            <rect x="220" y="34" width="170" height="150" rx="16" fill="#F5B82E"/>
+            <circle cx="115" cy="109" r="34" fill="#FFFFFF" opacity=".92"/>
+            <text x="115" y="122" text-anchor="middle" font-size="34" font-weight="700" fill="#2B2A6F" font-family="Baloo 2, sans-serif">R</text>
+            <circle cx="305" cy="109" r="34" fill="#1E1B3A" opacity=".88"/>
+            <text x="305" y="122" text-anchor="middle" font-size="34" font-weight="700" fill="#FFFFFF" font-family="Baloo 2, sans-serif">P</text>
+            <circle class="ring r1" cx="115" cy="109" r="44" fill="none" stroke="#F5B82E" stroke-width="3"/>
+            <circle class="ring r2" cx="305" cy="109" r="44" fill="none" stroke="#2B2A6F" stroke-width="3"/>
+            <circle cx="210" cy="228" r="26" fill="none" stroke="#34325A" stroke-width="6"/>
+            <circle class="tm" cx="210" cy="228" r="26" fill="none" stroke="#F5B82E" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.4" transform="rotate(-90 210 228)"/>
+            <text x="210" y="234" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF" font-family="Hind, sans-serif">15:00</text>
+          </svg>
+        </div>
+        <div>
+          <h2 id="se-h">Meet on a free video call</h2>
+          <p class="lead">Every swap gets its own private video room. Teach for 15 minutes, then learn for 15 minutes. A built-in timer keeps you on track.</p>
+          <ul class="ticks">
+            <li>No app to install</li>
+            <li>Add the session to your calendar</li>
+            <li>Rate each other afterwards</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <section id="demand" class="rv" aria-labelledby="dm-h">
       <h2 id="dm-h">Is your skill wanted?</h2>
       <p class="lead">Type a skill to see how many members teach it and how many want to learn it.</p>
@@ -338,6 +389,18 @@ nav{gap:22px}
       <input id="skillSearch" type="search" placeholder="Search skills, like guitar or Excel" aria-label="Search skills">
       <details class="allskills" id="allSkills"><summary>Browse all skills</summary><div id="skills"></div></details>
       <p class="nosk" id="noSkill" hidden>No idea matches that word, but you can still add it as your own skill when you sign up.</p>
+    </section>
+
+    <section id="grow" class="rv" aria-labelledby="gr-h">
+      <h2 id="gr-h">Grow as you swap</h2>
+      <p class="lead">Every swap moves you up. Earn levels, keep a weekly streak, and download a certificate.</p>
+      <div class="levels" aria-hidden="true">
+        <div class="track"><i></i></div>
+        <div class="lvl"><span class="lc c1">1</span><b>Learner</b><small>Start here</small></div>
+        <div class="lvl"><span class="lc c2">2</span><b>Explorer</b><small>1 swap</small></div>
+        <div class="lvl"><span class="lc c3">3</span><b>Mentor</b><small>3 swaps</small></div>
+        <div class="lvl"><span class="lc c4">4</span><b>Guru</b><small>10 swaps</small></div>
+      </div>
     </section>
 
     <section id="who" aria-labelledby="who-h">
