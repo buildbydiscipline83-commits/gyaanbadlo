@@ -215,6 +215,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #communityView .vbanner{background-image:radial-gradient(rgba(43,42,111,.10) 1.5px,transparent 1.6px),linear-gradient(120deg,#F9E1EE,#F3CBE0)}
 .brandside{background-image:radial-gradient(circle at 85% 12%,rgba(245,184,46,.35),transparent 30%),radial-gradient(circle at 10% 95%,rgba(255,255,255,.12),transparent 32%)}
 .drawer{background-image:radial-gradient(circle at 100% 0%,rgba(245,184,46,.35),transparent 40%)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:#1E1B3A;font:500 17px "Hind",sans-serif;cursor:pointer}
+.gbtn:hover{background:#FFFBEF}
+.gbtn:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:15px;margin:16px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+#communityView .blk-h:first-child{margin-top:0}
 .foot{margin-top:28px;padding-bottom:70px;color:var(--muted);font-size:15px}
 .foot a{color:var(--indigo)}
 .fb-circle{position:fixed;right:18px;bottom:22px;width:72px;height:72px;border-radius:50%;border:0;background:var(--btn);color:var(--btn-text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:500 12px "Hind",sans-serif;line-height:1.1;cursor:pointer;z-index:50;box-shadow:0 4px 14px rgba(30,27,58,.28)}
@@ -267,8 +273,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <div class="formside">
     <h1 id="authTitle">Create your account</h1>
     <p class="sub" id="authSub">It is free. Use your email and a password.</p>
-    <form id="authForm">
-      <div><label for="email">Email</label><input id="email" type="email" required autocomplete="email"></div>
+    <button type="button" class="gbtn" id="googleBtn"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button>
+      <p class="note" id="googleNote">We use Google only to confirm that your email is real. Next, you will choose a username and password.</p>
+      <div class="or" id="orRow"><span>or log in with your username</span></div>
+      <form id="authForm">
+      <div><label for="email">Username or email</label><input id="email" type="text" required autocomplete="username" autocapitalize="none" spellcheck="false"></div>
       <div><label for="password" id="pwLabel">Password (at least 8 characters)</label><input id="password" type="password" required minlength="8" autocomplete="current-password"></div>
       <div id="confirmRow" hidden><label for="password2">Type the password again</label><input id="password2" type="password" autocomplete="new-password"></div>
       <label class="chk" id="ageRow" hidden><input type="checkbox" id="ageBox"> I am 18 or older and agree to the <a href="legal.html#terms" target="_blank" rel="noopener">Terms</a> and <a href="legal.html#privacy" target="_blank" rel="noopener">Privacy Policy</a>.</label>
@@ -298,6 +307,20 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <p class="who" id="verifyEmail"></p>
     <div class="actions"><button type="button" class="btn" id="checkVerBtn">I have verified</button><button type="button" class="btn ghost" id="resendBtn">Resend email</button></div>
     <p class="msg" id="verMsg" role="status"></p>
+  </div>
+
+  <div class="card" id="userView" hidden>
+    <h1>Choose your username and password</h1>
+    <p class="sub">Your email is verified by Google. Now pick a username and a password to log in next time.</p>
+    <p class="who" id="uEmail"></p>
+    <form id="userForm">
+      <div><label for="uName">Username</label><input id="uName" required minlength="3" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="For example: priya_jaipur"><p class="note">3 to 20 letters (a to z), numbers or underscore.</p></div>
+      <div><label for="uPw">Password (at least 8 characters)</label><input id="uPw" type="password" required minlength="8" autocomplete="new-password"></div>
+      <div><label for="uPw2">Type the password again</label><input id="uPw2" type="password" required minlength="8" autocomplete="new-password"></div>
+      <label class="chk"><input type="checkbox" id="uAge"> I am 18 or older and agree to the <a href="legal.html#terms" target="_blank" rel="noopener">Terms</a> and <a href="legal.html#privacy" target="_blank" rel="noopener">Privacy Policy</a>.</label>
+      <button class="btn" type="submit">Continue</button>
+      <p class="msg" id="uMsg" role="status"></p>
+    </form>
   </div>
 
   <div class="card" id="termsView" hidden>
@@ -337,18 +360,17 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
         <p class="msg" id="photoMsg" role="status"></p></div>
       </div>
       <div><label for="name">Your name</label><input id="name" required autocomplete="name"></div>
-      <div><label for="city">City</label><input id="city" list="cityList" autocomplete="off" placeholder="Start typing your city, then pick it"><datalist id="cityList"></datalist><p class="note">Pick your city from the list so it shows correctly on the map.</p></div>
+      <div><label for="city">City</label><input id="city" required list="cityList" autocomplete="off" placeholder="Start typing your city, then pick it"><datalist id="cityList"></datalist><p class="note">Pick your city from the list so it shows correctly on the map.</p></div>
       <div><label for="teach">What can you teach?</label><input id="teach" required placeholder="For example: Hindi, cricket basics"></div>
+      <div><label for="teachLevel">Your level in what you teach</label><select id="teachLevel" required><option value="">Not set</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="expert">Expert</option></select></div>
       <div><label for="learn">What do you want to learn?</label><input id="learn" required placeholder="For example: Excel, spoken English"></div>
-      <div><label for="bio">Short bio (optional)</label><input id="bio" maxlength="300" placeholder="One or two lines about you"></div>
       <div class="demo"><label>Demo video (optional)</label>
         <p class="note">Upload a short video of what you will teach. Any video up to 1 minute works. Big videos are shrunk automatically.</p>
         <div class="actions"><button type="button" class="btn ghost" id="demoBtn">Upload demo video</button><button type="button" class="btn ghost" id="demoDel" hidden>Remove video</button></div>
         <input id="demoFile" type="file" accept="video/mp4,video/webm,video/quicktime" hidden>
         <video id="demoPrev" class="vplay" controls playsinline preload="metadata" hidden></video>
         <p class="msg" id="demoMsg" role="status"></p></div>
-      <div><label for="teachLevel">Your level in what you teach</label><select id="teachLevel"><option value="">Not set</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="expert">Expert</option></select></div>
-      <div><label for="learnLevel">Your level in what you want to learn</label><select id="learnLevel"><option value="">Not set</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="expert">Expert</option></select></div>
+      <div><label for="bio">Short bio (optional)</label><input id="bio" maxlength="300" placeholder="One or two lines about you"></div>
       <fieldset class="slots"><legend>When are you free? (optional)</legend><div class="slotgrid">
         <label class="chk"><input type="checkbox" name="slot" value="wd_m"> Weekday mornings</label>
         <label class="chk"><input type="checkbox" name="slot" value="wd_a"> Weekday afternoons</label>
@@ -377,9 +399,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   </div>
 
     <div class="card matches" id="communityView" hidden>
-    <h2>Community</h2>
-    <h3 class="blk-h">Your streak and challenges</h3>
-    <div id="chList"></div>
     <h3 class="blk-h">Share your skill card</h3>
     <p class="sub">A picture you can post on WhatsApp or Instagram.</p>
     <canvas id="cardCanvas" width="1080" height="1350" style="width:100%;max-width:300px;border-radius:12px;border:1px solid var(--line)" role="img" aria-label="Your skill card"></canvas>
@@ -491,11 +510,14 @@ function setMode(m) {
   mode = m;
   var s = m === "signup";
   $("authTitle").textContent = s ? "Create your GyaanBadlo account" : "Log in to GyaanBadlo";
-  $("authSub").textContent = s ? "It is free. Use your email and a password." : "Log in to see your profile.";
+  $("authSub").textContent = s ? "It is free. Start with your Google account." : "Log in to see your profile.";
   $("authBtn").textContent = s ? "Sign up" : "Log in";
   $("switchText").textContent = s ? "Already have an account?" : "New here?";
   $("switchBtn").textContent = s ? "Log in" : "Sign up";
   $("forgotBtn").hidden = s;
+  $("authForm").hidden = s;
+  $("orRow").hidden = s;
+  $("googleNote").hidden = !s;
   [confirmRowEl, ageRowEl].forEach(function (el) {
     if (s) { el.hidden = false; if (!el.parentNode) $("forgotBtn").parentNode.insertBefore(el, $("forgotBtn")); }
     else if (el.parentNode) el.parentNode.removeChild(el);
@@ -511,7 +533,7 @@ async function show(user) {
   currentUser = user;
   $("authView").hidden = !!user;
   $("logout").hidden = !user;
-  ["profileView", "matchView", "reqView", "exploreView", "journalView", "communityView", "termsView", "suspView", "recView", "verifyView", "dashBar", "nextStep", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
+  ["profileView", "matchView", "reqView", "exploreView", "journalView", "communityView", "termsView", "suspView", "recView", "verifyView", "userView", "dashBar", "nextStep", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
   if (!user) { setStage("auth"); return; }
   $("who").textContent = "Logged in as " + user.email;
   if (!user.email_confirmed_at) { $("verifyEmail").textContent = user.email; $("verifyView").hidden = false; setStage("gate"); return; }
@@ -523,6 +545,8 @@ async function show(user) {
     setStage("gate");
     return;
   }
+  var pu = await sb.from("profiles").select("username").eq("id", user.id).maybeSingle();
+  if (!pu.error && !(pu.data && pu.data.username)) { $("uEmail").textContent = "Verified email: " + user.email; $("userView").hidden = false; setStage("gate"); return; }
   var t = await sb.from("terms_accepted").select("user_id").eq("user_id", user.id).maybeSingle();
   if (!t.error && !t.data) { $("termsView").hidden = false; setStage("gate"); return; }
   $("profileView").hidden = false;
@@ -531,7 +555,7 @@ async function show(user) {
 }
 
 function isComplete(p) {
-  return !!(p && (p.name || "").trim() && (p.can_teach || "").trim() && (p.wants_to_learn || "").trim());
+  return !!(p && (p.name || "").trim() && (p.city || "").trim() && (p.can_teach || "").trim() && p.teach_level && (p.wants_to_learn || "").trim());
 }
 var curStage = "";
 function setStage(st) {
@@ -644,7 +668,7 @@ function renderDash() {
   updateBadges();
 }
 function showRecovery(canCancel) {
-  ["authView", "profileView", "matchView", "reqView", "exploreView", "journalView", "communityView", "termsView", "suspView", "verifyView", "dashBar", "nextStep", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
+  ["authView", "profileView", "matchView", "reqView", "exploreView", "journalView", "communityView", "termsView", "suspView", "verifyView", "userView", "dashBar", "nextStep", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
   $("recView").hidden = false;
   $("recCancel").hidden = !canCancel;
   setStage("gate");
@@ -663,7 +687,6 @@ async function loadProfile() {
     cityPick = r.data.lat != null ? { name: r.data.city, country: r.data.country, lat: r.data.lat, lng: r.data.lng } : null;
     showDemo(r.data.demo_video_path || "");
     $("teachLevel").value = r.data.teach_level || "";
-    $("learnLevel").value = r.data.learn_level || "";
     document.querySelectorAll("input[name=slot]").forEach(function (c) { c.checked = (r.data.availability || []).indexOf(c.value) > -1; });
     avatarUrl = r.data.avatar_url || "";
     setAvatar($("avatarBox"), avatarUrl, r.data.name);
@@ -1353,7 +1376,6 @@ function renderCommunity() {
   $("invWa").href = "https://wa.me/?text=" + encodeURIComponent(shareText());
   $("invSub").textContent = refCount >= 3 ? "You are a Community builder! Friends who joined: " + refCount
     : "Friends who joined with your link: " + refCount + ". Invite 3 to earn the Community builder badge.";
-  renderChallenges();
   renderGroups();
   drawCard();
   renderWishes();
@@ -1705,6 +1727,17 @@ function videoDuration(file) {
     v.src = u;
   });
 }
+async function loginWith(id, pw) {
+  var e = id;
+  if (id.indexOf("@") < 0) {
+    var u = await sb.rpc("username_login", { uname: id, pw: pw });
+    if (u.error) return { error: u.error };
+    if (u.data === "LOCKED") return { error: { message: "Too many tries. Please wait 15 minutes." } };
+    if (!u.data) return { error: { message: "Wrong username or password." } };
+    e = u.data;
+  }
+  return sb.auth.signInWithPassword({ email: e, password: pw });
+}
 function setAvatar(el, url, name) {
   el.textContent = "";
   if (url) {
@@ -2039,7 +2072,7 @@ $("authForm").addEventListener("submit", async function (e) {
   say($("authMsg"), "Please wait…");
   var r = mode === "signup"
     ? await sb.auth.signUp({ email: email, password: password, options: { emailRedirectTo: location.origin + "/app.html" } })
-    : await sb.auth.signInWithPassword({ email: email, password: password });
+    : await loginWith(email, password);
   $("authBtn").disabled = false;
   if (r.error) { say($("authMsg"), r.error.message, "err"); return; }
   if (!r.data.session) { say($("authMsg"), "Check your email and click the link to confirm your account.", "ok"); return; }
@@ -2064,8 +2097,7 @@ $("profileForm").addEventListener("submit", async function (e) {
     wants_to_learn: $("learn").value.trim(),
     bio: $("bio").value.trim(),
     availability: slots(),
-    teach_level: $("teachLevel").value || null,
-    learn_level: $("learnLevel").value || null
+    teach_level: $("teachLevel").value || null
   });
   $("saveBtn").disabled = false;
   if (r.error) say($("profMsg"), "Could not save. " + r.error.message, "err");
@@ -2122,6 +2154,25 @@ $("tabExplore").addEventListener("click", function () { setTab("explore"); });
 $("tabJournal").addEventListener("click", function () { setTab("journal"); });
 $("tabCommunity").addEventListener("click", function () { setTab("community"); });
 $("tabSettings").addEventListener("click", function () { setTab("settings"); });
+$("googleBtn").addEventListener("click", async function () {
+  var r = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + "/app.html" } });
+  if (r.error) say($("authMsg"), r.error.message, "err");
+});
+$("userForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  var u = $("uName").value.trim().toLowerCase(), p1 = $("uPw").value, m = $("uMsg");
+  var bad = !/^[a-z0-9_]{3,20}$/.test(u) ? "Username must be 3 to 20 letters, numbers or underscore."
+    : p1 !== $("uPw2").value ? "The two passwords do not match."
+    : (!/[A-Za-z]/.test(p1) || !/[0-9]/.test(p1)) ? "Use letters and numbers in your password."
+    : !$("uAge").checked ? "Please tick the box to confirm your age and agree to the terms." : "";
+  if (bad) { say(m, bad, "err"); return; }
+  say(m, "Saving…");
+  var r = await sb.from("profiles").upsert({ id: currentUser.id, username: u });
+  if (r.error) { say(m, r.error.code === "23505" ? "That username is taken. Please choose another." : "Could not save. " + r.error.message, "err"); return; }
+  var pw = await sb.auth.updateUser({ password: p1 });
+  if (pw.error) { say(m, pw.error.message, "err"); return; }
+  show(currentUser);
+});
 $("demoBtn").addEventListener("click", function () { $("demoFile").click(); });
 $("demoFile").addEventListener("change", async function () {
   var inp = this, f = inp.files[0], m = $("demoMsg");
@@ -2280,8 +2331,8 @@ sb.auth.getSession().then(function (r) {
 });
 
 $("forgotBtn").addEventListener("click", async function () {
-  var email = $("email").value.trim();
-  if (!email) { say($("authMsg"), "Type your email above first, then click Forgot password.", "err"); return; }
+  var email = $("email").value.indexOf("@") > 0 ? $("email").value.trim() : (prompt("Type the email address of your account") || "").trim();
+  if (!email) return;
   say($("authMsg"), "Please wait…");
   var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + "/app.html" });
   if (r.error) say($("authMsg"), r.error.message, "err");
