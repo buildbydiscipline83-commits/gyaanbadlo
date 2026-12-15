@@ -25,20 +25,10 @@
     '<div><h4>Legal &amp; policies</h4><ul><li><a href="legal.html#privacy">Privacy Policy</a></li><li><a href="legal.html#terms">Terms &amp; Conditions</a></li><li><a href="legal.html#safety">Safety tips</a></li></ul></div>' +
     '<div><h4>Support &amp; contact</h4><p>India</p><p><a href="mailto:supportgyaanbadlo@gmail.com">supportgyaanbadlo@gmail.com</a></p>' +
     '<p class="sf-small">Response time: within 48 hours</p></div>' +
-    '<div><h4>Connect on Instagram</h4><div id="sfqr" role="img" aria-label="QR code for our Instagram page"></div>' +
-    '<p><a href="' + INSTA + '" target="_blank" rel="noopener">@ur.anuj16</a></p></div>' +
+    '<div><h4>Connect on Instagram</h4><p><a href="https://www.instagram.com/gyaanbadlo.in/" target="_blank" rel="noopener">@gyaanbadlo.in</a></p><p><a href="' + INSTA + '" target="_blank" rel="noopener">@ur.anuj16</a></p></div>' +
     '</div><p class="sf-copy" id="sfcopy"></p>';
   document.body.appendChild(f);
   document.getElementById("sfcopy").textContent =
     "© " + new Date().getFullYear() + " GyaanBadlo. Built in India. Your details are processed to run this service. See Privacy Policy.";
 
-  var s = document.createElement("script");
-  s.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
-  s.onload = function () {
-    try {
-      new QRCode(document.getElementById("sfqr"), { text: INSTA, width: 140, height: 140, colorDark: "#000000", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.M });
-    } catch (e) { document.getElementById("sfqr").hidden = true; }
-  };
-  s.onerror = function () { document.getElementById("sfqr").hidden = true; };
-  document.body.appendChild(s);
 })();

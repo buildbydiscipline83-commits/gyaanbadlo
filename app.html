@@ -493,6 +493,13 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <script>
 var SUPABASE_URL = "https://vtwaoostqduxtfudhqko.supabase.co";
 var SUPABASE_KEY = "sb_publishable_04PT28X67BJOERi8_Yipig_cbWBQgzN";
+try {
+  var EPOCH = "reset-2026-12-15";
+  if (localStorage.getItem("gb_epoch") !== EPOCH) {
+    Object.keys(localStorage).forEach(function (k) { if (k.indexOf("sb-") === 0) localStorage.removeItem(k); });
+    localStorage.setItem("gb_epoch", EPOCH);
+  }
+} catch (e) {}
 var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 try {
   var refM = /[?&]ref=([0-9a-fA-F-]{36})/.exec(location.search);
@@ -1117,36 +1124,34 @@ function makeTimer(parent) {
   var wrap = document.createElement("div"), box = document.createElement("div");
   box.hidden = true;
   box.className = "timer";
-  var lbl = document.createElement("p"), clock = document.createElement("div"), phase = 0, left = 900, tid = null;
+  var lbl = document.createElement("p"), clock = document.createElement("div"), turn = 1, secs = 0, tid = null;
   lbl.className = "msg";
   clock.className = "clock";
   var row = document.createElement("div");
   row.className = "actions";
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
   function paint() {
-    var m = Math.floor(left / 60), s = left % 60;
-    clock.textContent = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
-    lbl.textContent = phase < 2 ? "Turn " + (phase + 1) + " of 2" : "Session finished. Thank you both!";
+    var h = Math.floor(secs / 3600), m = Math.floor(secs % 3600 / 60), s = secs % 60;
+    clock.textContent = h ? h + ":" + pad(m) + ":" + pad(s) : pad(m) + ":" + pad(s);
+    lbl.textContent = "Turn " + turn;
   }
   function stop() { clearInterval(tid); tid = null; go.textContent = "Start"; }
   function tick() {
     if (!document.body.contains(clock)) { clearInterval(tid); return; }
-    left--;
-    if (left <= 0) {
-      if (navigator.vibrate) navigator.vibrate(300);
-      if (phase < 1) { phase++; left = 900; } else { phase = 2; left = 0; stop(); }
-    }
+    secs++;
     paint();
   }
   var go = addButton(row, "Start", "", function () {
     if (tid) { stop(); return; }
-    if (phase < 2) { tid = setInterval(tick, 1000); go.textContent = "Pause"; }
+    tid = setInterval(tick, 1000);
+    go.textContent = "Pause";
   });
-  addButton(row, "Next turn", "ghost", function () { stop(); if (phase < 1) { phase = 1; left = 900; } paint(); });
-  addButton(row, "Reset", "ghost", function () { stop(); phase = 0; left = 900; paint(); });
+  addButton(row, "Next turn", "ghost", function () { turn++; paint(); });
+  addButton(row, "Reset", "ghost", function () { stop(); secs = 0; turn = 1; paint(); });
   var tips = document.createElement("details");
   tips.className = "more";
   var sm = document.createElement("summary");
-  sm.textContent = "Tips for teaching in 15 minutes";
+  sm.textContent = "Tips for teaching well";
   tips.appendChild(sm);
   ["Pick one small thing to teach, not everything.", "Start with a quick example, then let them try it.", "Ask them to repeat it back in their own words.", "Share one practice task they can do later.", "Be patient. You were a beginner once."].forEach(function (t) { line(tips, "• " + t); });
   box.appendChild(lbl);
@@ -1166,7 +1171,7 @@ function makeSchedule(parent, q, otherId) {
   var room = roomUrl(currentUser.id, otherId);
   var title = ("GyaanBadlo swap with " + nameOf(otherId)).replace(/[\r\n,;]/g, " ");
   if (q.proposed_at) {
-    var s = new Date(q.proposed_at), e = new Date(s.getTime() + 30 * 60000);
+    var s = new Date(q.proposed_at), e = new Date(s.getTime() + 60 * 60000);
     var cal = document.createElement("a");
     cal.className = "btn ghost";
     cal.target = "_blank";
