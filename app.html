@@ -221,6 +221,25 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:15px;margin:16px 0}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 #communityView .blk-h:first-child{margin-top:0}
+.pwwrap{position:relative;display:block}
+.pwwrap input{padding-right:50px}
+.eye{position:absolute;right:6px;top:calc(50% + 2px);transform:translateY(-50%);width:40px;height:40px;border:0;background:transparent;color:var(--muted);cursor:pointer;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.eye:hover{color:var(--ink)}
+.eye .sl{display:none}
+.eye.on .sl{display:inline}
+.eye:focus-visible{outline:3px solid var(--marigold);outline-offset:0}
+.setx{flex-basis:100%;border-top:1px solid var(--line);padding-top:14px}
+.setx .actions{margin:10px 0}
+.lbtabs{display:flex;gap:8px;margin:0 0 12px}
+.lbrow{display:flex;align-items:center;gap:14px}
+.rk{width:40px;height:40px;border-radius:50%;background:var(--line);color:#2B2A6F;display:flex;align-items:center;justify-content:center;font:700 18px "Baloo 2",sans-serif;flex:none}
+.rk.r1{background:#F5B82E}.rk.r2{background:#D9DCE3}.rk.r3{background:#E5B07A}
+.lbrow .who2{flex:1;min-width:0}
+.lbrow .pts{text-align:right;font:700 24px "Baloo 2",sans-serif;color:var(--indigo)}
+.lbrow .pts small{display:block;font:400 13px "Hind",sans-serif;color:var(--muted)}
+.person.me{background:rgba(245,184,46,.2);border-radius:14px;padding-left:12px;padding-right:12px}
+#historyView{background:linear-gradient(180deg,#FFFEFB,#FFF1D9)}
+#leaderView{background:linear-gradient(180deg,#FFFDF5,#FDEFC4)}
 .foot{margin-top:28px;padding-bottom:70px;color:var(--muted);font-size:15px}
 .foot a{color:var(--indigo)}
 .fb-circle{position:fixed;right:18px;bottom:22px;width:72px;height:72px;border-radius:50%;border:0;background:var(--btn);color:var(--btn-text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:500 12px "Hind",sans-serif;line-height:1.1;cursor:pointer;z-index:50;box-shadow:0 4px 14px rgba(30,27,58,.28)}
@@ -238,16 +257,17 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .fb-msg{margin:8px 0 0;min-height:1.5em;font-weight:500;font-size:15px}
 .fb-msg.err{color:var(--fb-err)}
 .fb-msg.ok{color:var(--fb-ok)}
+.logo{display:inline-flex;align-items:center;gap:10px}.logoimg{display:block;border-radius:9px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B2A6F">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
 </head>
 <body data-stage="auth">
 <div class="wrap">
   <header>
-    <a class="logo" href="index.html">Gyaan<span>Badlo</span></a>
+    <a class="logo" href="index.html"><img class="logoimg" src="logo.png" alt="" width="34" height="34">Gyaan<span>Badlo</span></a>
     <button class="btn ghost" id="logout" hidden>Log out</button>
   </header>
 
@@ -264,6 +284,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <button type="button" class="btn ghost" id="viewBtn">My profile</button>
     <button type="button" class="btn ghost" id="editBtn">Edit profile</button>
     <button type="button" class="btn ghost" id="pwBtn">Change password</button>
+    <div class="setx">
+      <label class="chk"><input type="checkbox" id="lbOpt" checked> Show me on the leaderboard</label>
+      <div class="actions"><button type="button" class="btn ghost" id="dlBtn">Download my data</button><button type="button" class="btn ghost" id="delBtn">Delete my account</button></div>
+      <p class="note">Under India’s DPDP Act, 2023 you can see, correct, download or erase your data. <a href="legal.html#dpdp" target="_blank" rel="noopener">Your data rights</a></p>
+    </div>
   </div>
 
 
@@ -317,7 +342,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <div><label for="uName">Username</label><input id="uName" required minlength="3" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="For example: priya_jaipur"><p class="note">3 to 20 letters (a to z), numbers or underscore.</p></div>
       <div><label for="uPw">Password (at least 8 characters)</label><input id="uPw" type="password" required minlength="8" autocomplete="new-password"></div>
       <div><label for="uPw2">Type the password again</label><input id="uPw2" type="password" required minlength="8" autocomplete="new-password"></div>
-      <label class="chk"><input type="checkbox" id="uAge"> I am 18 or older and agree to the <a href="legal.html#terms" target="_blank" rel="noopener">Terms</a> and <a href="legal.html#privacy" target="_blank" rel="noopener">Privacy Policy</a>.</label>
+      <label class="chk"><input type="checkbox" id="uAge"> I am 18 or older. I agree to the <a href="legal.html#terms" target="_blank" rel="noopener">Terms</a> and I consent to GyaanBadlo processing my personal data as described in the <a href="legal.html#privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="legal.html#dpdp" target="_blank" rel="noopener">Your data rights</a>.</label>
       <button class="btn" type="submit">Continue</button>
       <p class="msg" id="uMsg" role="status"></p>
     </form>
@@ -429,6 +454,20 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <div id="wList"></div>
   </div>
 
+  <div class="card matches" id="historyView" hidden>
+    <h2>My class history</h2>
+    <p class="sub" id="hSub">Every class you had, with the date, time and length.</p>
+    <div id="hList"></div>
+  </div>
+
+  <div class="card matches" id="leaderView" hidden>
+    <h2>Leaderboard</h2>
+    <p class="sub" id="lbSub"></p>
+    <div class="lbtabs"><button type="button" class="btn" id="lbAll">All time</button><button type="button" class="btn ghost" id="lbMonth">This month</button></div>
+    <p class="note">You earn 10 points for each completed swap and 10 points for every hour spent. A swap counts when both of you confirm that the session happened.</p>
+    <div id="lbList"></div>
+  </div>
+
   <div class="card matches" id="journalView" hidden>
     <h2>My learning journal</h2>
     <p class="sub" id="jSub"></p>
@@ -468,7 +507,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <button type="button" class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" aria-label="Menu">
-  <div class="dwtop"><a class="logo" href="index.html">Gyaan<span>Badlo</span></a><button type="button" class="dwx" id="dwX" aria-label="Close menu">×</button></div>
+  <div class="dwtop"><a class="logo" href="index.html"><img class="logoimg" src="logo.png" alt="" width="34" height="34">Gyaan<span>Badlo</span></a><button type="button" class="dwx" id="dwX" aria-label="Close menu">×</button></div>
   <div id="dwLang"></div>
   <div id="dwStep"></div>
   <div id="dwNext"></div>
@@ -478,6 +517,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <button type="button" id="tabExplore" aria-label="Explore" title="Explore"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg><span class="lbl">Explore</span></button>
     <button type="button" id="tabJournal" aria-label="Journal" title="Journal"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span class="lbl">Journal</span></button>
     <button type="button" id="tabCommunity" aria-label="Community" title="Community"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="lbl">Community</span></button>
+    <button type="button" id="tabHistory" aria-label="History" title="History"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span class="lbl">History</span></button>
+    <button type="button" id="tabLeader" aria-label="Leaderboard" title="Leaderboard"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span class="lbl">Leaderboard</span></button>
     <button type="button" id="tabSettings" aria-label="Settings" title="Settings"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="lbl">Settings</span></button>
   </div>
   <div id="dwOut"></div>
@@ -540,7 +581,7 @@ async function show(user) {
   currentUser = user;
   $("authView").hidden = !!user;
   $("logout").hidden = !user;
-  ["profileView", "matchView", "reqView", "exploreView", "journalView", "communityView", "termsView", "suspView", "recView", "verifyView", "userView", "dashBar", "nextStep", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
+  ["profileView", "matchView", "reqView", "exploreView", "journalView", "communityView", "historyView", "leaderView", "termsView", "suspView", "recView", "verifyView", "userView", "dashBar", "nextStep", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
   if (!user) { setStage("auth"); return; }
   $("who").textContent = "Logged in as " + user.email;
   if (!user.email_confirmed_at) { $("verifyEmail").textContent = user.email; $("verifyView").hidden = false; setStage("gate"); return; }
@@ -598,12 +639,13 @@ function drawer(open) {
   if (open) $("dwX").focus();
 }
 function setTab(t) {
-  var m = { matches: "matchView", requests: "reqView", explore: "exploreView", journal: "journalView", community: "communityView", settings: "dashBar" };
+  var m = { matches: "matchView", requests: "reqView", explore: "exploreView", journal: "journalView", community: "communityView", settings: "dashBar", history: "historyView", leader: "leaderView" };
   Object.keys(m).forEach(function (k) { $(m[k]).hidden = t !== k; });
-  [["tabMatches", "matches"], ["tabReqs", "requests"], ["tabExplore", "explore"], ["tabJournal", "journal"], ["tabCommunity", "community"], ["tabSettings", "settings"]].forEach(function (x) {
+  [["tabMatches", "matches"], ["tabReqs", "requests"], ["tabExplore", "explore"], ["tabJournal", "journal"], ["tabCommunity", "community"], ["tabSettings", "settings"], ["tabHistory", "history"], ["tabLeader", "leader"]].forEach(function (x) {
     $(x[0]).className = t === x[1] ? "on" : "";
   });
   drawer(false);
+  if (t === "leader") loadLeader();
 }
 function setComplete(done, p) {
   $("profileView").hidden = done;
@@ -623,6 +665,8 @@ function setComplete(done, p) {
     $("exploreView").hidden = true;
     $("journalView").hidden = true;
     $("communityView").hidden = true;
+    $("historyView").hidden = true;
+    $("leaderView").hidden = true;
   }
   setStage(done ? "dashboard" : "profile");
 }
@@ -630,7 +674,7 @@ function editProfileMode() {
   $("profileView").hidden = false;
   $("profileForm").hidden = false;
   $("profileSummary").hidden = true;
-  ["dashBar", "nextStep", "dashTabs", "matchView", "reqView", "exploreView", "journalView", "communityView"].forEach(function (id) { $(id).hidden = true; });
+  ["dashBar", "nextStep", "dashTabs", "matchView", "reqView", "exploreView", "journalView", "communityView", "historyView", "leaderView"].forEach(function (id) { $(id).hidden = true; });
   setStage("profile");
 }
 var pendingIn = 0, unread = {};
@@ -675,7 +719,7 @@ function renderDash() {
   updateBadges();
 }
 function showRecovery(canCancel) {
-  ["authView", "profileView", "matchView", "reqView", "exploreView", "journalView", "communityView", "termsView", "suspView", "verifyView", "userView", "dashBar", "nextStep", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
+  ["authView", "profileView", "matchView", "reqView", "exploreView", "journalView", "communityView", "historyView", "leaderView", "termsView", "suspView", "verifyView", "userView", "dashBar", "nextStep", "dashTabs"].forEach(function (id) { $(id).hidden = true; });
   $("recView").hidden = false;
   $("recCancel").hidden = !canCancel;
   setStage("gate");
@@ -691,6 +735,7 @@ async function loadProfile() {
     $("learn").value = r.data.wants_to_learn || "";
     $("bio").value = r.data.bio || "";
     myProfile = r.data;
+    $("lbOpt").checked = r.data.show_on_leaderboard !== false;
     cityPick = r.data.lat != null ? { name: r.data.city, country: r.data.country, lat: r.data.lat, lng: r.data.lng } : null;
     showDemo(r.data.demo_video_path || "");
     $("teachLevel").value = r.data.teach_level || "";
@@ -856,6 +901,7 @@ async function loadMatches(me) {
   renderRequests();
   renderExplore();
   renderJournal();
+  renderHistory();
   renderCommunity();
   renderDash();
 }
@@ -1120,7 +1166,7 @@ function renderGroups() {
   });
 }
 
-function makeTimer(parent) {
+function makeTimer(parent, q) {
   var wrap = document.createElement("div"), box = document.createElement("div");
   box.hidden = true;
   box.className = "timer";
@@ -1148,6 +1194,12 @@ function makeTimer(parent) {
   });
   addButton(row, "Next turn", "ghost", function () { turn++; paint(); });
   addButton(row, "Reset", "ghost", function () { stop(); secs = 0; turn = 1; paint(); });
+  if (q) addButton(row, "Save to history", "ghost", async function () {
+    var r = await sb.rpc("log_session", { req: q.id, mins: Math.max(1, Math.ceil(secs / 60)) });
+    if (r.error) { say(lbl, r.error.message, "err"); return; }
+    stop();
+    loadMatches(lastMe);
+  });
   var tips = document.createElement("details");
   tips.className = "more";
   var sm = document.createElement("summary");
@@ -1652,7 +1704,7 @@ var ART = {
   gear: '<svg class="vart" viewBox="0 0 120 96" aria-hidden="true" focusable="false"><circle cx="60" cy="48" r="38" fill="#F5B82E" opacity=".4"/><g transform="translate(21 9) scale(3.25)"><g class="rot" fill="none" stroke="#2B2A6F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></g></g></svg>'
 };
 function decorate() {
-  [["matchView", "heart"], ["reqView", "swap"], ["exploreView", "compass"], ["journalView", "book"], ["communityView", "people"], ["dashBar", "gear"]].forEach(function (x) {
+  [["matchView", "heart"], ["reqView", "swap"], ["exploreView", "compass"], ["journalView", "book"], ["historyView", "book"], ["leaderView", "people"], ["dashBar", "gear"]].forEach(function (x) {
     var v = $(x[0]), h = v.querySelector("h2");
     if (!h) return;
     var sub = h.nextElementSibling && h.nextElementSibling.classList.contains("sub") ? h.nextElementSibling : null;
@@ -1742,6 +1794,128 @@ async function loginWith(id, pw) {
     e = u.data;
   }
   return sb.auth.signInWithPassword({ email: e, password: pw });
+}
+var lbDays = null, lbRows = [];
+var EYE = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><path class="sl" d="M3 3l18 18"/></svg>';
+function eyes() {
+  document.querySelectorAll('input[type="password"]').forEach(function (inp) {
+    var w = document.createElement("span"), b = document.createElement("button");
+    w.className = "pwwrap";
+    inp.parentNode.insertBefore(w, inp);
+    w.appendChild(inp);
+    b.type = "button";
+    b.className = "eye";
+    b.setAttribute("aria-label", "Show password");
+    b.innerHTML = EYE;
+    b.addEventListener("click", function () {
+      var show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      b.classList.toggle("on", show);
+      b.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    });
+    w.appendChild(b);
+  });
+}
+function fmtDur(m) {
+  m = Math.round(m || 0);
+  if (m < 60) return m + " min";
+  var h = Math.floor(m / 60), r = m % 60;
+  return h + " h" + (r ? " " + r + " min" : "");
+}
+function makeDuration(parent, q) {
+  if (q.session_minutes) { line(parent, "Class length: " + fmtDur(q.session_minutes)).className = "status"; return; }
+  var form = document.createElement("div"), inp = document.createElement("input"), out = document.createElement("p");
+  form.className = "reqform";
+  inp.type = "number"; inp.min = 1; inp.max = 720;
+  inp.placeholder = "Minutes, for example 45";
+  inp.setAttribute("aria-label", "Class length in minutes");
+  out.className = "msg";
+  form.appendChild(inp);
+  var b = addButton(form, "Save class length", "", async function () {
+    var v = Math.round(Number(inp.value));
+    if (!(v >= 1 && v <= 720)) { say(out, "Minutes must be between 1 and 720.", "err"); return; }
+    b.disabled = true;
+    var r = await sb.rpc("log_session", { req: q.id, mins: v });
+    if (r.error) { b.disabled = false; say(out, r.error.message, "err"); return; }
+    loadMatches(lastMe);
+  });
+  form.appendChild(out);
+  parent.appendChild(form);
+}
+function renderHistory() {
+  var box = $("hList"), now = new Date();
+  box.textContent = "";
+  var rows = reqs.filter(function (q) { return q.status === "accepted" && (q.session_minutes || (q.proposed_at && new Date(q.proposed_at) < now)); });
+  rows.sort(function (a, b) { return new Date(b.proposed_at || b.created_at) - new Date(a.proposed_at || a.created_at); });
+  if (!rows.length) { $("hSub").textContent = "No classes yet. Accepted swaps appear here."; return; }
+  var tot = rows.reduce(function (t, q) { return t + (q.session_minutes || 0); }, 0);
+  $("hSub").textContent = rows.length + (rows.length === 1 ? " session" : " sessions") + " · " + fmtDur(tot) + " in total";
+  rows.forEach(function (q) {
+    var other = q.to_id === currentUser.id ? q.from_id : q.to_id, p = people[other] || {}, d = document.createElement("div");
+    d.className = "person";
+    line(d, p.username ? "@" + p.username : (p.name || "A member"), "h3");
+    line(d, fmtWhen(q.proposed_at || q.created_at));
+    if (q.session_minutes) line(d, "Class length: " + fmtDur(q.session_minutes)).className = "common";
+    else makeDuration(d, q);
+    box.appendChild(d);
+  });
+}
+async function loadLeader() {
+  var r = await sb.rpc("leaderboard", { p_days: lbDays });
+  lbRows = r.error ? [] : r.data;
+  renderLeader(r.error ? r.error.message : "");
+}
+function renderLeader(err) {
+  var box = $("lbList");
+  box.textContent = "";
+  var mine = lbRows.filter(function (x) { return x.user_id === currentUser.id; })[0];
+  $("lbSub").textContent = err ? "Could not load the leaderboard. " + err : mine ? "Your rank: #" + mine.rank_no : "Complete a swap and confirm it to get ranked.";
+  lbRows.forEach(function (x) {
+    var d = document.createElement("div"), row = document.createElement("div"), rk = document.createElement("span"), av = document.createElement("span");
+    var who = document.createElement("div"), pts = document.createElement("div"), sm = document.createElement("small");
+    d.className = "person" + (x.user_id === currentUser.id ? " me" : "");
+    row.className = "lbrow";
+    rk.className = "rk" + (x.rank_no <= 3 ? " r" + x.rank_no : "");
+    rk.textContent = x.rank_no;
+    av.className = "avatar";
+    setAvatar(av, x.avatar_url, x.name);
+    who.className = "who2";
+    line(who, x.name || "Member", "h3");
+    line(who, (x.username ? "@" + x.username + " · " : "") + x.swaps + (x.swaps === 1 ? " swap" : " swaps") + " · " + fmtDur(x.minutes));
+    pts.className = "pts";
+    pts.textContent = x.points;
+    sm.textContent = "points";
+    pts.appendChild(sm);
+    [rk, av, who, pts].forEach(function (e) { row.appendChild(e); });
+    d.appendChild(row);
+    box.appendChild(d);
+  });
+}
+async function downloadData() {
+  var uid = currentUser.id, out = { exported_at: new Date().toISOString(), account_email: currentUser.email };
+  var t = [["profile", "profiles", "id"], ["requests_sent", "requests", "from_id"], ["requests_received", "requests", "to_id"], ["messages", "messages", "sender_id"],
+    ["reviews_written", "reviews", "reviewer_id"], ["reviews_received", "reviews", "reviewee_id"], ["journal", "journal", "user_id"], ["wishes", "wishes", "user_id"],
+    ["favorites", "favorites", "user_id"], ["blocks", "blocks", "blocker_id"], ["reports_made", "reports", "reporter_id"], ["session_marks", "session_marks", "marker_id"],
+    ["group_memberships", "community_members", "user_id"], ["terms_accepted", "terms_accepted", "user_id"]];
+  for (var i = 0; i < t.length; i++) {
+    var r = await sb.from(t[i][1]).select("*").eq(t[i][2], uid);
+    out[t[i][0]] = r.error ? [] : r.data;
+  }
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }));
+  a.download = "my-gyaanbadlo-data.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+async function deleteAccount() {
+  if (!confirm("Delete your account and all your data? This cannot be undone.")) return;
+  if ((prompt("Type DELETE to confirm") || "").trim() !== "DELETE") return;
+  try { await sb.storage.from("avatars").remove([currentUser.id + ".jpg"]); if (demoPath) await sb.storage.from("demos").remove([demoPath]); } catch (e) {}
+  var r = await sb.rpc("delete_my_account");
+  if (r.error) { alert("Could not delete. " + r.error.message); return; }
+  await sb.auth.signOut();
+  location.href = "index.html";
 }
 function setAvatar(el, url, name) {
   el.textContent = "";
@@ -2049,9 +2223,10 @@ function renderRequests() {
       makeChat(d, q, prim);
       var plan = fold(d, "Plan the session");
       makeSchedule(plan, q, otherId);
-      makeTimer(plan);
+      makeTimer(plan, q);
       var after = fold(d, "After the session");
       makeSessionMark(after, q);
+      makeDuration(after, q);
       makeReview(after, q, otherId);
       makeJournalForm(after, q, otherId);
     } else {
@@ -2159,6 +2334,13 @@ $("tabExplore").addEventListener("click", function () { setTab("explore"); });
 $("tabJournal").addEventListener("click", function () { setTab("journal"); });
 $("tabCommunity").addEventListener("click", function () { setTab("community"); });
 $("tabSettings").addEventListener("click", function () { setTab("settings"); });
+$("tabHistory").addEventListener("click", function () { setTab("history"); });
+$("tabLeader").addEventListener("click", function () { setTab("leader"); });
+$("lbAll").addEventListener("click", function () { lbDays = null; $("lbAll").className = "btn"; $("lbMonth").className = "btn ghost"; loadLeader(); });
+$("lbMonth").addEventListener("click", function () { lbDays = 30; $("lbMonth").className = "btn"; $("lbAll").className = "btn ghost"; loadLeader(); });
+$("dlBtn").addEventListener("click", downloadData);
+$("delBtn").addEventListener("click", deleteAccount);
+$("lbOpt").addEventListener("change", async function () { await sb.from("profiles").upsert({ id: currentUser.id, show_on_leaderboard: this.checked }); });
 $("googleBtn").addEventListener("click", async function () {
   var r = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + "/app.html" } });
   if (r.error) say($("authMsg"), r.error.message, "err");
@@ -2358,6 +2540,7 @@ $("recForm").addEventListener("submit", async function (e) {
 });
 
 setInterval(function () { if (!document.hidden && currentUser && !$("dashTabs").hidden) updateBadges(); }, 30000);
+eyes();
 decorate();
 setMode("signup");
 if (/error_code=otp_expired/.test(location.hash)) {

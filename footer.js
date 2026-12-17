@@ -20,9 +20,9 @@
   f.className = "sf";
   f.innerHTML =
     '<div class="sf-in">' +
-    '<div><h4>GyaanBadlo</h4><p>India’s free skill-swap community. Teach one skill, learn another.</p>' +
+    '<div><img src="logo.png" width="44" height="44" alt="" style="border-radius:10px;display:block;margin-bottom:10px"><h4>GyaanBadlo</h4><p>India’s free skill-swap community. Teach one skill, learn another.</p>' +
     '<p class="sf-small">Made in India, for everyone who wants to learn.</p></div>' +
-    '<div><h4>Legal &amp; policies</h4><ul><li><a href="legal.html#privacy">Privacy Policy</a></li><li><a href="legal.html#terms">Terms &amp; Conditions</a></li><li><a href="legal.html#safety">Safety tips</a></li></ul></div>' +
+    '<div><h4>Legal &amp; policies</h4><ul><li><a href="legal.html#privacy">Privacy Policy</a></li><li><a href="legal.html#terms">Terms &amp; Conditions</a></li><li><a href="legal.html#safety">Safety tips</a></li><li><a href="legal.html#dpdp">Your data rights</a></li></ul></div>' +
     '<div><h4>Support &amp; contact</h4><p>India</p><p><a href="mailto:supportgyaanbadlo@gmail.com">supportgyaanbadlo@gmail.com</a></p>' +
     '<p class="sf-small">Response time: within 48 hours</p></div>' +
     '<div><h4>Connect on Instagram</h4><p><a href="https://www.instagram.com/gyaanbadlo.in/" target="_blank" rel="noopener">@gyaanbadlo.in</a></p><p><a href="' + INSTA + '" target="_blank" rel="noopener">@ur.anuj16</a></p></div>' +

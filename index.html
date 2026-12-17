@@ -237,6 +237,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .steps li:nth-child(2){background:linear-gradient(180deg,#fff,#EFEEFF)}
 .steps li:nth-child(3){background:linear-gradient(180deg,#fff,#E6F6EF)}
 @media (max-width:700px){#session,#grow,#demand{padding:36px 22px;border-radius:24px}}
+.logo{display:inline-flex;align-items:center;gap:10px}.logoimg{display:block;border-radius:9px}
 </style>
 <link rel="canonical" href="https://gyaanbadlo.vercel.app/">
 <meta property="og:type" content="website">
@@ -249,7 +250,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B2A6F">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -263,11 +264,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 </svg>
 <div class="wrap">
   <header>
-    <a class="logo" href="#top">Gyaan<span>Badlo</span></a>
+    <a class="logo" href="#top"><img class="logoimg" src="logo.png" alt="" width="34" height="34">Gyaan<span>Badlo</span></a>
     <nav>
       <a class="plain" href="#how">How it works</a>
       <a class="plain" href="#safe">Safety</a>
-      <a class="plain" href="#faq">Questions</a>
+      <a class="plain" href="#faq">FAQs</a>
       <a class="btn small" href="app.html">Log in</a>
     </nav>
   </header>
@@ -436,12 +437,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     </section>
 
     <section id="faq" aria-labelledby="faq-h">
-      <h2 id="faq-h">Questions</h2>
+      <h2 id="faq-h">FAQs</h2>
       <div class="faq">
         <details><summary>Is it really free?</summary><p>Yes. Joining, matching, and video sessions cost nothing. You pay with your time and knowledge, not money.</p></details>
         <details><summary>How does a session work?</summary><p>When a match accepts your request, you both get a video room on Jitsi. Use the time you agreed on. There is no time limit, so take as long as you need. Many pairs take turns teaching.</p></details>
         <details><summary>What if I am not an expert?</summary><p>You don’t need to be. If you know a skill well enough to help a beginner, you can teach it.</p></details>
         <details><summary>Is it safe?</summary><p>Keep sessions on video, and never share bank details, passwords, or send money. If someone behaves badly, stop the session. Use the Report button on any profile or request to tell us about a problem.</p></details>
+        <details><summary>How is my personal data protected?</summary><p>We follow India’s Digital Personal Data Protection (DPDP) Act, 2023. We ask for your consent, collect only what the service needs, keep it on secure servers over HTTPS, and never sell it. You can download or delete your data any time in Settings.</p></details>
+        <details><summary>Can I delete my account and data?</summary><p>Yes. Open Settings, then Delete my account. Your profile, chats, reviews and files are erased.</p></details>
       </div>
     </section>
 
